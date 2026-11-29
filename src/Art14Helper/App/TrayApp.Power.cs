@@ -226,7 +226,11 @@ internal sealed partial class TrayApp
         _ = Task.Run(_chargeGuard.RunAsync);
         _ = Task.Run(() => RefreshRate.Restore());
         _ = Task.Run(ColorModeService.Restore);
-        _ = Task.Run(TouchpadSettings.Reapply);
+        _ = Task.Run(() =>
+        {
+            TouchpadSettings.Reapply();
+            _touchpadEvents.EnsureRunning();   // the gesture readers may have died in sleep without a reconnect notice
+        });
         _ = Task.Run(_micMute.Sync);   // the mic LED is lost in sleep too
         _ = Task.Run(() => UpdateCheck.CheckAndAnnounceAsync());   // a week may have passed in sleep; nothing while off
         RefreshSettingsSoon();

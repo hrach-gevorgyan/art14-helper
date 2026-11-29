@@ -14,9 +14,14 @@ internal sealed class TouchpadEvents(Action<string> reportProblem) : IDisposable
     /// <summary>Brightness change per step when the BIOS step isn't available; small, so a swipe feels smooth.</summary>
     private const int FallbackBrightnessPercent = 3;
 
+    /// <summary>After a reader dies: look for the touchpad again this often, this many times.</summary>
+    private const int RetryMilliseconds = 3000, Retries = 10;
+
     private readonly Lock _lifecycle = new();
     private readonly Lock _stepLock = new();
     private CancellationTokenSource _readers = new();
+    private int _alive;      // readers with an open handle right now
+    private int _retrying;   // 1 while a retry round runs
     private (TouchpadEvent Event, bool Up, long At) _lastStep;
     private bool _disposed;
 
@@ -64,6 +69,57 @@ internal sealed class TouchpadEvents(Action<string> reportProblem) : IDisposable
         }
     }
 
+    /// <summary>
+    /// After wake, and while retrying: starts the readers again when none is running. Windows
+    /// doesn't always report the touchpad reconnecting after sleep, so this doesn't wait for it.
+    /// </summary>
+    internal void EnsureRunning()
+    {
+        if (Volatile.Read(ref _alive) > 0)
+            return;
+        lock (_lifecycle)
+        {
+            if (_disposed || Volatile.Read(ref _alive) > 0)
+                return;
+            _readers.Cancel();
+            _readers.Dispose();
+            _readers = new CancellationTokenSource();
+            if (StartReaders(_readers.Token) && Volatile.Read(ref _alive) > 0)
+                Log.Info("Touchpad readers started again");
+        }
+    }
+
+    /// <summary>A reader died (the touchpad disconnected): look for it again a few times.</summary>
+    private void RetrySoon()
+    {
+        if (Interlocked.Exchange(ref _retrying, 1) != 0)
+            return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                for (var attempt = 0; attempt < Retries; attempt++)
+                {
+                    await Task.Delay(RetryMilliseconds).ConfigureAwait(false);
+                    lock (_lifecycle)
+                        if (_disposed)
+                            return;
+                    EnsureRunning();
+                    if (Volatile.Read(ref _alive) > 0)
+                        return;
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.Error("Touchpad reader retry failed", exception);
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _retrying, 0);
+            }
+        });
+    }
+
     public void Dispose()
     {
         lock (_lifecycle)
@@ -98,6 +154,8 @@ internal sealed class TouchpadEvents(Action<string> reportProblem) : IDisposable
         if (handle.IsInvalid)
             return;
         var size = Math.Max((int)source.InputReportLength, 64);
+        Interlocked.Increment(ref _alive);   // before the first await: StartReaders' caller sees it
+        var died = false;
         try
         {
             // ConfigureAwait(false): gestures are handled on the pool even when the readers were
@@ -109,7 +167,10 @@ internal sealed class TouchpadEvents(Action<string> reportProblem) : IDisposable
             {
                 var length = await reports.ReadAsync(report, stop).ConfigureAwait(false);
                 if (length == 0)
-                    return;   // end of stream: the device is gone
+                {
+                    died = true;   // end of stream: the device is gone
+                    return;
+                }
                 if (Parse(report.AsSpan(0, length)) is { } gesture)
                     Handle(gesture);
             }
@@ -120,8 +181,16 @@ internal sealed class TouchpadEvents(Action<string> reportProblem) : IDisposable
         }
         catch (Exception exception)
         {
-            // The device went away; the plug/unplug notification starts a new reader.
+            // The device went away (sleep, driver update).
+            died = true;
             Log.Error($"Touchpad reader ended: {exception.Message}");
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _alive);
+            // Windows may or may not report the touchpad coming back: look for it ourselves too.
+            if (died && !stop.IsCancellationRequested)
+                RetrySoon();
         }
     }
 
