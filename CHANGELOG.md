@@ -6,6 +6,13 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Touchpad edge gestures (brightness, volume) and the knuckle screenshot work again after a
+  long sleep. The touchpad's reader ended when Windows powered the touchpad down, and only a
+  "device reconnected" notice started it again, which Windows doesn't always send. The app
+  now checks the reader after every wake and looks for the touchpad itself for 30 s after
+  it disappears.
+
 ## [1.3.1] - 2026-11-27
 
 ### Fixed
