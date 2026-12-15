@@ -418,5 +418,7 @@
   "{0} is installed. Start it from the Start menu.": "{0} установлено. Запустите его из меню «Пуск».",
   "Camera switch not available": "Выключатель камеры недоступен",
   "Needs HONOR's camera driver": "Нужен драйвер камеры HONOR",
-  "In {0}": "В папке {0}"
+  "In {0}": "В папке {0}",
+  "Sound effects driver missing": "Нет драйвера звуковых эффектов",
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows установила звук HONOR без драйвера эффектов, поэтому объёмный и стерео звучат одинаково. Как его добавить, написано в руководстве."
 }

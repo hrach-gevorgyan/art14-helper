@@ -418,5 +418,7 @@
   "{0} is installed. Start it from the Start menu.": "{0} 已安装。请从“开始”菜单启动。",
   "Camera switch not available": "摄像头开关不可用",
   "Needs HONOR's camera driver": "需要荣耀摄像头驱动",
-  "In {0}": "位于 {0}"
+  "In {0}": "位于 {0}",
+  "Sound effects driver missing": "缺少音效驱动",
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows 安装的荣耀音频缺少音效驱动，因此空间音效和立体声听起来一样。添加方法见用户指南。"
 }

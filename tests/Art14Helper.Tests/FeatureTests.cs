@@ -210,3 +210,26 @@ public class BiosSupportTests
     public void TrustsOnlyAPlausibleChargeWindow(int? start, int? end, bool expected)
         => Assert.Equal(expected, BiosSupport.IsChargeWindow((start, end)));
 }
+
+public class SoundEngineTests
+{
+    private const string Awinic = @"SWD\DRIVERENUM\{6531BD29-0C76-40E1-AFC8-9C9E0432BFBF}#AWINICAPO&6&350B879B&0";
+    private const string Honor = @"SWD\DRIVERENUM\{373017BC-6643-4157-8C5B-37E24F7CAA18}#HONORAPO&6&350B879B&0";
+    private const string Realtek = @"SWD\DRIVERENUM\{C3A63EDD-2D27-4B66-B155-5E94B43D926A}#REALTEKAPO&6&350B879B&0";
+
+    [Fact]
+    public void PlaceholderDriversMeanNoEngine()
+        => Assert.False(SpatialAudioController.EngineInstalled([(Awinic, "Microsoft"), (Honor, "Microsoft"), (Realtek, "Realtek")]));
+
+    [Fact]
+    public void ARealEffectDriverIsAnEngine()
+        => Assert.True(SpatialAudioController.EngineInstalled([(Awinic, "Awinic"), (Honor, "Microsoft")]));
+
+    [Fact]
+    public void WithoutEffectComponentsTheSwitchStays()
+        => Assert.True(SpatialAudioController.EngineInstalled([(Realtek, "Realtek")]));
+
+    [Fact]
+    public void AComponentWithoutDriverIsNoEngine()
+        => Assert.False(SpatialAudioController.EngineInstalled([(Awinic, null)]));
+}

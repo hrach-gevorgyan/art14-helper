@@ -42,7 +42,8 @@ internal static class Diagnostics
         Line(text, "Battery", Battery);
         Line(text, "Touchpad link", () => TouchpadLink.IsPresent ? "found" : "not found");
         Line(text, "Touchscreen", () => TouchscreenControl.IsSupported() ? "found" : "not found");
-        Line(text, "Spatial sound", () => SpatialAudioController.IsSupported() ? "supported" : "not supported");
+        Line(text, "Spatial sound", () => !SpatialAudioController.IsSupported() ? "not supported"
+                                          : SpatialAudioController.EngineInstalled() ? "supported" : "supported, effects driver missing");
         Line(text, "Refresh rate", () => $"{RefreshRate.Current} Hz of {RefreshRate.Highest} Hz{(RefreshRate.IsAuto ? ", Auto" : "")}");
         Line(text, "Color modes", () => (ColorModeService.IsSupported switch { true => "supported", false => "not supported", _ => "not checked yet" })
                                         + (DisplayPanel.IsHdrOn() ? ", HDR on" : ""));

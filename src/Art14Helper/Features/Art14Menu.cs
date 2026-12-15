@@ -26,6 +26,12 @@ internal static class Art14Menu
 
     internal static void BuildSound(IMenuBuilder menu)
     {
+        if (!SpatialAudioController.EngineInstalled())
+        {
+            menu.AddItem(T("Sound effects driver missing"), null, enabled: false,
+                tooltip: T("Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it."));
+            return;
+        }
         var spatial = SpatialAudioController.IsSpatial();
         menu.AddItem(T("Spatial"), async () => await ApplySpatialAsync(true), @checked: spatial == true,
             tooltip: T("Wider, more room-filling sound from the speakers: good for films and games."));
