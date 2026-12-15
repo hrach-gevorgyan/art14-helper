@@ -6,6 +6,8 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-15
+
 ### Added
 - Copy diagnostics has a "Hardware details" section: graphics chip, built-in screen model,
   where the color data comes from, and the touch and vendor input devices by model ID. It
@@ -178,6 +180,7 @@ The first release.
 - Installer, updater and uninstaller; starts at sign-in without prompts.
 - One native exe of about 10 MB, about 11 MB of memory, no work while idle.
 
+[1.3.3]: ../../releases/tag/v1.3.3
 [1.3.2]: ../../releases/tag/v1.3.2
 [1.3.1]: ../../releases/tag/v1.3.1
 [1.3.0]: ../../releases/tag/v1.3.0
