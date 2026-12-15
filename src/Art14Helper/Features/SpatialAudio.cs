@@ -50,6 +50,38 @@ internal static class SpatialAudioController
         }
     }
 
+    /// <summary>
+    /// Whether an effect engine that reads the mode is installed. HONOR's audio extensions add
+    /// effect components (…#AWINICAPO, …#HONORAPO), but on a clean Windows they can get only
+    /// Windows' generic placeholder driver: then nothing reads the mode and spatial and stereo
+    /// sound the same. True when no such components exist (an older driver layout) or one of
+    /// them has its real driver.
+    /// </summary>
+    internal static bool EngineInstalled()
+    {
+        try
+        {
+            return EngineInstalled(Native.Devices.ListPresent().Select(device => (device.InstanceId, device.DriverProvider)));
+        }
+        catch (Exception exception)
+        {
+            Log.Error("Sound effect components not listed", exception);
+            return true;   // unknown: keep the switch
+        }
+    }
+
+    internal static bool EngineInstalled(IEnumerable<(string InstanceId, string? Provider)> devices)
+    {
+        var components = devices
+            .Where(device => EffectComponents.Any(name => device.InstanceId.Contains(name, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+        // The placeholder's provider is Microsoft; the engines' are Awinic and Honor.
+        return components.Count == 0
+               || components.Any(device => device.Provider is { Length: > 0 } provider && !provider.Contains("Microsoft", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static readonly string[] EffectComponents = ["#AWINICAPO", "#HONORAPO"];
+
     /// <summary>true = spatial, false = stereo, null = unknown.</summary>
     internal static bool? IsSpatial()
     {

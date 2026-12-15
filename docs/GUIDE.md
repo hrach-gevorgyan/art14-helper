@@ -116,6 +116,16 @@ is always exact.
 **Color modes do nothing.** They need HDR off. The chosen mode comes back by itself when
 HDR is turned off.
 
+**Spatial and stereo sound the same, or Sound says "Sound effects driver missing".** After a
+clean Windows install, Windows Update may install HONOR's audio driver without its effects
+engines, so nothing applies the mode. Both are on Microsoft's own
+[Update Catalog](https://www.catalog.update.microsoft.com), signed by Microsoft: search for
+`SWC\AWDZAPO` (Awinic AudioProcessingObject) and `SWC\VEN_152D` (Honor AudioProcessingObject),
+download the version that matches your laptop (the Art 14 (2024) uses Awinic 9.0.620.72 and
+Honor 1.17.10.3), unpack the .cab and install its `AwinicSKTuneApo.inf` and `HonorAlgoApo.inf`
+from an administrator prompt with `pnputil /add-driver <file>.inf /install`. The Sound page
+shows the switch again once they're in.
+
 **Battery health shows 100%+.** A new battery usually holds a little more than its rating.
 The exact numbers are in the tooltip and on the Charge limit page.
 
