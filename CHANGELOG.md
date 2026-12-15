@@ -6,6 +6,12 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Added
+- Copy diagnostics has a "Hardware details" section: graphics chip, built-in screen model,
+  where the color data comes from, and the touch and vendor input devices by model ID. It
+  shows what another HONOR model would need to get the touchpad, touchscreen and color
+  features. Model IDs only, never serial numbers.
+
 ### Fixed
 - The Sound page (spatial or stereo) is back on laptops where HONOR PC Manager never ran,
   for example after a fresh Windows install. The app looked for the settings PC Manager
