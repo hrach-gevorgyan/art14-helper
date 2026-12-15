@@ -95,6 +95,12 @@ internal sealed partial class TrayApp : IDisposable
             Step("touchpad settings", TouchpadSettings.Reapply);
         });
         _ = Task.Run(() => Step("BIOS features", BiosSupport.Probe));
+        // A phone touching the palm rest's NFC spot can open Phone transfer (read-only; see NfcTap).
+        _ = Task.Run(() => Step("NFC tap", () =>
+        {
+            if (!_disposed && NfcTap.IsPresent())
+                _nfcTap = new NfcTap(OnPhoneTap);
+        }));
         _ = Task.Run(async () =>
         {
             // First run only; may wait for a UAC answer, which holds up just this group.
@@ -188,6 +194,8 @@ internal sealed partial class TrayApp : IDisposable
         _disposed = true;
         KeepAwake.Changed -= RefreshSettingsSoon;
         _settings?.Dispose();
+        _transfer?.Dispose();
+        _nfcTap?.Dispose();
         _touchpadEvents.Dispose();
         _biosKeys?.Dispose();
         _lightRestore.Dispose();

@@ -147,6 +147,14 @@ internal sealed class Canvas : IDisposable
         G.DrawPath(pen, shape);
     }
 
+    /// <summary>A dashed rounded outline: a place to drop things.</summary>
+    internal void DashedOutline(RectangleF box, Color color, float radius, float width)
+    {
+        using var pen = new Pen(color, width) { DashStyle = DashStyle.Dash };
+        using var shape = FluentTheme.RoundedRect(Shift(box), radius);
+        G.DrawPath(pen, shape);
+    }
+
     internal void Line(float x1, float y1, float x2, float y2, Color color, float width = 1)
     {
         var pen = PenFor(color, width);

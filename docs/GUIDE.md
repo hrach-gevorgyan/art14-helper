@@ -79,6 +79,23 @@ BIOS confirms them, features it can't find (touchpad gestures, color modes) stay
 and the first start changes no BIOS setting and no screen colors; only what you pick is
 applied. Copy diagnostics shows what the app found, which helps add a model.
 
+## Phone transfer
+
+Tray menu > **Phone transfer**, or tap a phone on the NFC mark next to the touchpad. Scan
+the QR code with the phone's camera (phone and laptop on the same Wi-Fi) and a page opens
+in the phone's browser; nothing to install, any Android phone or iPhone.
+
+- **Phone → laptop:** "Send photos or files" on the phone. Files land in
+  `Downloads\From phone`; a broken transfer leaves no half file behind.
+- **Laptop → phone:** drop files on the window (or Choose files…) and tap Save next to them
+  on the phone. Nothing is copied: the phone downloads them from where they are.
+- Both windows show one list of what went each way. Closing the window ends the transfer
+  and the link; the next time there's a new code.
+
+The tap only opens the window on the laptop. The phone still opens HONOR's Magic-Link web
+page, because that link is stored on the tag and HONOR's driver allows no other; turn off
+"Open when a phone taps the palm rest" if you'd rather not.
+
 ## Privacy and safety
 
 - No telemetry, no accounts, no ads, no self-updater.
@@ -91,6 +108,10 @@ applied. Copy diagnostics shows what the app found, which helps add a model.
 - **Install** under "Missing from this Windows" on the Drivers page downloads that one
   driver from Microsoft's download server (catalog.s.download.windowsupdate.com). Nothing
   is sent with it.
+- **Phone transfer** runs a small web server on your local network only while its window
+  is open. It answers only to the random link in the QR code (new every time), over plain
+  HTTP inside your Wi-Fi; files never leave your network. A Windows Firewall rule for the
+  app lets the phone reach it; uninstalling removes the rule.
 - Nothing else goes over the network.
 - Downloads are checked by HTTPS, SHA-256 and the digital signature of every program file.
 - Settings stay in `HKCU\Software\Art14Helper`, the log in `C:\Program Files\Art14Helper\Logs`.

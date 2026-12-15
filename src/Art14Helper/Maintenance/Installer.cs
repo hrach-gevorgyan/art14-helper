@@ -419,6 +419,7 @@ internal static class Installer
         Autostart.SetEnabled(false);
         TryRun(() => File.Delete(StartMenuShortcut));
         TryRun(() => Microsoft.Win32.Registry.LocalMachine.DeleteSubKeyTree(UninstallKeyPath, false));
+        TryRun(TransferFirewall.Remove);
         progress(T("Restoring the display colors…"));
         ColorModeService.ResetToNative();
         // The lid closes to sleep again where the app had changed it (remote mode or its switches).

@@ -84,6 +84,11 @@ memory and no CPU at rest.
   anything).
 - Silent install and uninstall for scripts and package managers.
 
+**Phone transfer**
+- Photos and files between the laptop and any phone (Android or iPhone) over your Wi-Fi:
+  scan a QR code, no app or account on the phone. Tap the phone on the palm rest's NFC
+  mark to open it.
+
 **Languages**
 - English, Russian and Simplified Chinese, following Windows' display language or your choice
   in Settings > System.
@@ -142,6 +147,8 @@ download, read the code and [build it yourself](#build).
   you; it never downloads anything.
 - Installing a driver Windows Update left out (Drivers page) downloads it from Microsoft's
   own download server; nothing is sent with it.
+- Phone transfer answers only on your local network, only while its window is open, and
+  only to the one-time link in its QR code; files never go through the internet.
 - Nothing else goes over the network.
 - Downloads are checked by HTTPS, SHA-256 and the digital signature of every program file.
 - The app ships no HONOR files.

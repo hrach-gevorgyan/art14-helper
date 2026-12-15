@@ -1,5 +1,4 @@
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 
 namespace Art14Helper;
 
@@ -7,7 +6,7 @@ namespace Art14Helper;
 /// The knuckle double-tap screenshot: the whole desktop (every monitor) as a PNG in
 /// Windows' Screenshots folder, named Screenshot_yyyyMMdd_HHmmss.png like HONOR's own.
 /// </summary>
-internal static partial class KnuckleScreenshot
+internal static class KnuckleScreenshot
 {
     /// <summary>One knock pattern can arrive as several reports; one screenshot per this window.</summary>
     private const int RepeatWindowMilliseconds = 800;
@@ -51,27 +50,12 @@ internal static partial class KnuckleScreenshot
         }
     }
 
-    private static readonly Guid ScreenshotsId = new("B7BEDE81-DF94-4682-A7D8-57A52620B86F");   // FOLDERID_Screenshots
-
     /// <summary>
     /// Windows' own Screenshots folder, where Win+PrtScn saves: wherever the user or OneDrive
     /// moved it. Pictures\Screenshots when Windows doesn't say.
     /// </summary>
     private static string ScreenshotsFolder()
-    {
-        var fallback = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
-        var id = ScreenshotsId;
-        if (SHGetKnownFolderPath(ref id, 0, IntPtr.Zero, out var pointer) != 0)
-            return fallback;
-        try
-        {
-            return Marshal.PtrToStringUni(pointer) is { Length: > 0 } path ? path : fallback;
-        }
-        finally
-        {
-            Marshal.FreeCoTaskMem(pointer);
-        }
-    }
+        => KnownFolders.Path(KnownFolders.Screenshots) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Screenshots");
 
     /// <summary>Where the popup says the file went: the usual words for the usual folder, else the folder itself.</summary>
     internal static string WhereShown(string folder)
@@ -85,9 +69,6 @@ internal static partial class KnuckleScreenshot
             : folder;
         return T("In {0}", shown);
     }
-
-    [LibraryImport(Libraries.Shell32)]
-    private static partial int SHGetKnownFolderPath(ref Guid id, uint flags, IntPtr token, out IntPtr path);
 
     /// <summary>Screenshot_yyyyMMdd_HHmmss.png, with _2, _3 … added when that name is taken.</summary>
     internal static string FreeName(string folder, DateTime when, Func<string, bool>? exists = null)

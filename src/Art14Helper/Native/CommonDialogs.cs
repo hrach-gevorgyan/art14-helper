@@ -73,6 +73,41 @@ internal static unsafe partial class CommonDialogs
         }
     }
 
+    private const uint AllowMultiSelect = 0x200;   // OFN_ALLOWMULTISELECT
+
+    /// <summary>The open dialog for any number of files; empty when cancelled.</summary>
+    internal static List<string> AskForFiles(IntPtr owner, string title)
+    {
+        var buffer = new char[64 * 1024];   // a folder and many names
+        var pairs = (T("All files (*.*)") + "|*.*").Replace('|', '\0') + "\0\0";
+        fixed (char* file = buffer)
+        fixed (char* filters = pairs)
+        fixed (char* caption = title)
+        {
+            var question = new FileQuestion
+            {
+                Size = (uint)sizeof(FileQuestion),
+                Owner = owner,
+                Filter = filters,
+                FilterIndex = 1,
+                File = file,
+                FileLength = (uint)buffer.Length,
+                Title = caption,
+                Flags = Explorer | KeepFolder | HideReadOnly | PathMustExist | FileMustExist | AllowMultiSelect
+            };
+            if (GetOpenFileNameW(&question) == 0)
+                return [];
+        }
+        // One file: its path. Several: the folder, then each name, all ending in \0, then another \0.
+        var parts = new string(buffer).Split('\0').TakeWhile(part => part.Length > 0).ToList();
+        return parts.Count switch
+        {
+            0 => [],
+            1 => parts,
+            _ => parts.Skip(1).Select(name => Path.Combine(parts[0], name)).ToList()
+        };
+    }
+
     [LibraryImport(Libraries.User32, StringMarshalling = StringMarshalling.Utf16)]
     private static partial int MessageBoxW(IntPtr owner, string text, string title, uint type);
 

@@ -81,3 +81,53 @@ public class UiTests
         Assert.Null(menu.TipFor(menu.Handle, 0, isSubMenu: true));
     }
 }
+
+public class QrCodeTests
+{
+    [Theory]
+    [InlineData(0, 0, 0b101010000010010)]   // level M, mask 0: the standard's table
+    [InlineData(1, 0, 0b111011111000100)]   // level L, mask 0
+    public void FormatBitsMatchTheStandard(int level, int mask, int expected)
+        => Assert.Equal(expected, Art14Helper.Ui.QrCode.FormatBits(level, mask));
+
+    [Theory]
+    [InlineData(1, 16)]
+    [InlineData(2, 28)]
+    [InlineData(3, 44)]
+    [InlineData(4, 64)]
+    [InlineData(5, 86)]
+    [InlineData(10, 216)]
+    public void DataCapacityAtLevelMMatchesTheStandard(int version, int codewords)
+        => Assert.Equal(codewords, Art14Helper.Ui.QrCode.DataCodewords(version));
+
+    [Theory]
+    [InlineData(2, new[] { 6, 18 })]
+    [InlineData(7, new[] { 6, 22, 38 })]
+    [InlineData(10, new[] { 6, 28, 50 })]
+    public void AlignmentPatternsSitWhereTheStandardSays(int version, int[] expected)
+        => Assert.Equal(expected, Art14Helper.Ui.QrCode.AlignmentPositions(version));
+
+    [Fact]
+    public void ReedSolomonMatchesAKnownExample()
+    {
+        // The classic example: "HELLO WORLD" 1-M data codewords and their 10 error correction codewords.
+        byte[] data = [32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17];
+        byte[] expected = [196, 35, 39, 119, 235, 215, 231, 226, 93, 23];
+        var divisor = Art14Helper.Ui.QrCode.ReedSolomonDivisor(10);
+        Assert.Equal(expected, Art14Helper.Ui.QrCode.ReedSolomonRemainder(data, divisor));
+    }
+
+    [Fact]
+    public void ALinkFitsAndHasFinderPatterns()
+    {
+        var modules = Art14Helper.Ui.QrCode.Encode("http://192.168.100.200:54321/t/0123456789abcdef0123456789abcdef/");
+        var size = modules.GetLength(0);
+        Assert.True(size is >= 21 and <= 57 && (size - 17) % 4 == 0);
+        foreach (var (x, y) in new[] { (0, 0), (size - 7, 0), (0, size - 7) })
+        {
+            Assert.True(modules[y, x] && modules[y + 6, x + 6] && modules[y + 3, x + 3]);   // corners and centre dark
+            Assert.False(modules[y + 1, x + 1]);                                             // light ring
+        }
+        Assert.True(modules[size - 8, 8]);   // the always-dark module
+    }
+}
