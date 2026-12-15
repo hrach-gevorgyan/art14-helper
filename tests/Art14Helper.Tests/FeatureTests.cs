@@ -148,3 +148,17 @@ public class FeatureTests
         Assert.True(keys.IsFirstOfBurst(BiosKey.Microphone, 2_150)); // each key has its own window
     }
 }
+
+public class TouchscreenTests
+{
+    private static readonly string[] Touch = [@"HID\VID_2808&PID_5662&REV_0001&Col01", "HID_DEVICE_UP:000D_U:0004", "HID_DEVICE"];
+    private static readonly string[] Pen = [@"HID\VID_2808&PID_5662&REV_0001&Col02", "HID_DEVICE_UP:000D_U:0002", "HID_DEVICE"];
+
+    [Theory]
+    [InlineData("HID-совместимый сенсорный экран", @"HID\VID_2808&PID_5662&COL01\5&1", true, true)]    // translated name, other maker: by its hardware ID
+    [InlineData("HID-compliant touch screen", @"HID\VID_1111&PID_2222&COL01\5&1", false, true)]       // English name
+    [InlineData("HID-совместимый сенсорный экран", @"HID\FTSC1000&COL01\5&1", false, true)]          // the Art 14's touch screen
+    [InlineData("HID-совместимое перо", @"HID\VID_2808&PID_5662&COL02\5&1", false, false)]            // the pen collection of the same panel
+    public void RecognisesTouchScreensInAnyLanguage(string name, string instanceId, bool touchIds, bool expected)
+        => Assert.Equal(expected, TouchscreenControl.IsTouchScreen(name, instanceId, () => touchIds ? Touch : Pen));
+}

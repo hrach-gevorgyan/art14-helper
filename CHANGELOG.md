@@ -13,6 +13,10 @@ All notable changes to Art14 Helper. The format follows
   features. Model IDs only, never serial numbers.
 
 ### Fixed
+- The touchscreen switch is found on Windows in any language and with any touchscreen maker.
+  The app looked for the English device name (or the Art 14's own touchscreen); it now
+  recognises the standard touchscreen hardware ID, which is the same everywhere and stays
+  while the touchscreen is off.
 - The Sound page (spatial or stereo) is back on laptops where HONOR PC Manager never ran,
   for example after a fresh Windows install. The app looked for the settings PC Manager
   creates; it now recognises HONOR's audio drivers themselves and creates the settings the
