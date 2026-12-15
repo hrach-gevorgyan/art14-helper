@@ -20,7 +20,7 @@ instance `HWMI_0`. Only administrators may call it.
 | Temperature | `0x02` | `0x02` | zone: `0x00` CPU, `0x0E` battery | byte 2: °C |
 | Fan speed | `0x02` | `0x08` | fan: `0` or `1` | bytes 1–2: rpm, bytes 3–4: the firmware's target (16-bit LE) |
 | Fn lock | `0x04` | `0x07` | `1` standard F-keys, `2` media keys | — |
-| Fn lock, read | `0x04` | `0x06` | — | byte 1: `1` standard F-keys, `2` media keys (AML `GFRS`, EC bit `FNST`; read only, not yet used) |
+| Fn lock, read | `0x04` | `0x06` | — | byte 1: `1` standard F-keys, `2` media keys (AML `GFRS`, EC bit `FNST`). The firmware announces no Fn tap, so the app reads this when the tray icon is pointed at or a window opens |
 | Magnetic camera state | `0x06` | `0x37` | — | byte 1: `1` out of its slot; byte 2: `0` lens faces the user, `1` faces away (AML `GCST`) |
 | Microphone LED | `0x04` | `0x0B` | `0` off, `1` on | — |
 | Keyboard idle timeout | `0x06` | `0x11` | seconds, 16-bit little-endian (`0` = stay on) | — |
@@ -72,7 +72,7 @@ camera events are states, and the app reacts only to a change, so a repeated or
 re-announced event shows nothing.
 
 Tapping Fn alone switches the Fn lock in the firmware (LED on = standard keys) without any
-event, so the app can't follow a tap. Some firmware repeats a press; events within 400 ms
+event; the app reads it back with `04 06` before it shows the setting. Some firmware repeats a press; events within 400 ms
 of the previous one count once.
 
 ## Touchpad (HID)
