@@ -413,5 +413,7 @@
   "Administrator rights are needed to talk to the HONOR BIOS.": "Для работы с BIOS HONOR нужны права администратора.",
   "The BIOS gave no answer to command 0x{0:X}.": "BIOS не ответил на команду 0x{0:X}.",
   "The BIOS refused command 0x{0:X} (code {1}).": "BIOS отклонил команду 0x{0:X} (код {1}).",
-  "The HONOR BIOS interface isn't available.": "Интерфейс BIOS HONOR недоступен."
+  "The HONOR BIOS interface isn't available.": "Интерфейс BIOS HONOR недоступен.",
+  "{0} is updated. Start it from the Start menu.": "{0} обновлено. Запустите его из меню «Пуск».",
+  "{0} is installed. Start it from the Start menu.": "{0} установлено. Запустите его из меню «Пуск»."
 }

@@ -413,5 +413,7 @@
   "Administrator rights are needed to talk to the HONOR BIOS.": "需要管理员权限才能访问 HONOR BIOS。",
   "The BIOS gave no answer to command 0x{0:X}.": "BIOS 未响应命令 0x{0:X}。",
   "The BIOS refused command 0x{0:X} (code {1}).": "BIOS 拒绝了命令 0x{0:X}（代码 {1}）。",
-  "The HONOR BIOS interface isn't available.": "HONOR BIOS 接口不可用。"
+  "The HONOR BIOS interface isn't available.": "HONOR BIOS 接口不可用。",
+  "{0} is updated. Start it from the Start menu.": "{0} 已更新。请从“开始”菜单启动。",
+  "{0} is installed. Start it from the Start menu.": "{0} 已安装。请从“开始”菜单启动。"
 }
