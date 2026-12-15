@@ -104,3 +104,29 @@ public class KeepAwakeResumeTests
     [InlineData("tomorrow")]                       // unreadable
     public void NothingToResume(string? stored) => Assert.Null(KeepAwake.ResumeUntil(stored, Now));
 }
+
+public class HardwareDetailsTests
+{
+    [Theory]
+    [InlineData(@"PCI\VEN_8086&DEV_7D55&SUBSYS_00000000&REV_08\3&11583659&0&10", @"PCI\VEN_8086&DEV_7D55&SUBSYS_00000000&REV_08")]
+    [InlineData(@"HID\VID_27C6&PID_0F9A&COL02\5&2A1B&0&0001", @"HID\VID_27C6&PID_0F9A&COL02")]
+    [InlineData("ROOT", "ROOT")]
+    public void DeviceIdsKeepOnlyTheModel(string instanceId, string expected)
+        => Assert.Equal(expected, Diagnostics.DeviceModel(instanceId));
+
+    [Theory]
+    [InlineData(@"\?\DISPLAY#BOE0C8E#5&1d9b5e4&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}", "BOE0C8E")]
+    [InlineData(null, null)]
+    [InlineData("", null)]
+    public void MonitorModelComesFromTheDevicePath(string? path, string? expected)
+        => Assert.Equal(expected, Diagnostics.MonitorModel(path));
+
+    [Fact]
+    public void ReportHasHardwareDetails()
+    {
+        var report = Diagnostics.Build();
+        Assert.Contains("Hardware details:", report);
+        Assert.Contains("  Touch devices: ", report);
+        Assert.DoesNotContain("error:", report.Split("Settings:")[0].Split("Hardware details:")[1]);
+    }
+}

@@ -48,6 +48,7 @@ internal static class Diagnostics
                                         + (DisplayPanel.IsHdrOn() ? ", HDR on" : ""));
         Line(text, "Power mode", () => PowerMode.Current?.ToString() ?? "not offered");
         Line(text, "Keep awake", KeepAwake.Describe);
+        Hardware(text);
 
         text.AppendLine();
         text.AppendLine("Settings:");
@@ -108,6 +109,57 @@ internal static class Diagnostics
     {
         static string? Read(string name) => MachineProfile.BiosValue(name)?.Trim();
         return $"{Read("SystemFamily")} {Read("SystemProductName")}, BIOS {Read("BIOSVersion")} ({Read("BIOSReleaseDate")})";
+    }
+
+    /// <summary>
+    /// Hardware IDs that say whether another HONOR model can get a feature: the graphics chip,
+    /// the built-in screen, the color data, and the touch and vendor HID devices. Device models
+    /// only, never serial numbers or instance paths. Touch devices are found by their HID usage,
+    /// not their names, which Windows translates.
+    /// </summary>
+    private static void Hardware(StringBuilder text)
+    {
+        text.AppendLine();
+        text.AppendLine("Hardware details:");
+        List<HidInterface>? hid = null;
+        List<HidInterface> HidDevices() => hid ??= Native.Hid.ListPresent();
+
+        Line(text, "  Graphics", () => Joined(Devices.ListPresent()
+            .Where(device => string.Equals(device.Class, "Display", StringComparison.OrdinalIgnoreCase))
+            .Select(device => $"{device.DisplayName} ({DeviceModel(device.InstanceId)}, driver {device.DriverVersion ?? "?"})")));
+        Line(text, "  Built-in screen", () => DisplayPanel.FindBuiltIn() is { } panel
+            ? $"{MonitorModel(panel.DevicePath) ?? "unknown model"}, {RefreshRate.Highest} Hz"
+            : "not found (off, or not reported as built in)");
+        Line(text, "  Color data", () => PanelColorimetry.Read()?.Source ?? "none");
+        Line(text, "  Intel color control", () => IntelControlLibrary.IsPresent() ? "found" : "not found");
+        Line(text, "  Touch devices", () => Joined(HidDevices()
+            .Where(device => device.UsagePage == DigitizerPage && device.Usage is TouchScreenUsage or TouchPadUsage)
+            .Select(device => $"{(device.Usage == TouchScreenUsage ? "touch screen" : "touchpad")} {device.VendorId:X4}:{device.ProductId:X4}")));
+        Line(text, "  Vendor HID", () => Joined(HidDevices()
+            .Where(device => device.UsagePage >= 0xFF00)
+            .Select(device => $"{device.VendorId:X4}:{device.ProductId:X4} {device.UsagePage:X4}/{device.Usage:X2} in {device.InputReportLength} out {device.OutputReportLength}")));
+    }
+
+    private const ushort DigitizerPage = 0x0D, TouchScreenUsage = 0x04, TouchPadUsage = 0x05;
+
+    private static string Joined(IEnumerable<string> items)
+    {
+        var list = items.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToList();
+        return list.Count == 0 ? "none" : string.Join("; ", list);
+    }
+
+    /// <summary>A device instance ID cut to its model: PCI\VEN_8086&amp;DEV_7D55&amp;… without the per-device part after it.</summary>
+    internal static string DeviceModel(string instanceId)
+    {
+        var parts = instanceId.Split('\\');
+        return parts.Length >= 2 ? $"{parts[0]}\\{parts[1]}" : instanceId;
+    }
+
+    /// <summary>The monitor's model from its device path: \\?\DISPLAY#BOE0C8E#5&amp;…#{guid} → BOE0C8E.</summary>
+    internal static string? MonitorModel(string? devicePath)
+    {
+        var parts = devicePath?.TrimStart('\\', '?').Split('#');
+        return parts is { Length: >= 2 } && parts[1].Length > 0 ? parts[1] : null;
     }
 
     private static string Battery()
