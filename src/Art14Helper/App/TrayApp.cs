@@ -21,6 +21,8 @@ internal sealed partial class TrayApp : IDisposable
     private readonly MicrophoneMute _micMute;
     private readonly SystemNotifications.PowerSubscription _displayWatch;
     private readonly SystemNotifications.DeviceSubscription _hidWatch;
+    private readonly SystemNotifications.DeviceSubscription _usbWatch;
+    private readonly CameraWatch _camera = new();
     // The device inventory: only when the Drivers page is opened, and kept while the
     // settings window is open. Dropped when it closes, so
     // versions changed by a restore or an update are read fresh next time.
@@ -61,6 +63,9 @@ internal sealed partial class TrayApp : IDisposable
 
         _touchpadEvents = new TouchpadEvents(message => Log.Error(message));
         _hidWatch = SystemNotifications.WatchHidDevices(_window.Handle);
+        _usbWatch = SystemNotifications.WatchUsbDevices(_window.Handle);
+        _camera.Connected += OnCameraConnected;
+        _camera.Disconnected += OnCameraDisconnected;
         _displayWatch = SystemNotifications.WatchDisplay(_window.Handle);
         _lightRestore.Start();
         _ = Task.Run(StartHardware);
@@ -150,7 +155,7 @@ internal sealed partial class TrayApp : IDisposable
         keys.KeyPressed += OnBiosKey;
         keys.TouchpadSwitched += OnTouchpadSwitched;
         keys.LightChanged += OnLightChanged;
-        keys.CameraDocked += OnCameraDocked;
+        keys.CameraStowed += OnCameraStowed;
         keys.Start();
         _biosKeys = keys;
         if (_disposed)   // closed while the listener was starting
@@ -209,6 +214,8 @@ internal sealed partial class TrayApp : IDisposable
         _chargerSettle.Dispose();
         _displayWatch.Dispose();
         _hidWatch.Dispose();
+        _usbWatch.Dispose();
+        _camera.Dispose();
         _tray.Dispose();
         _window.Dispose();
     }

@@ -80,7 +80,12 @@ internal sealed partial class TrayApp
                 return null;
             case WindowMessage.DeviceChange:
                 if (SystemNotifications.ChangedInterfacePath((int)message, wParam, lParam) is { } path)
-                    OnDeviceChanged(path);
+                {
+                    if (CameraWatch.IsCameraPath(path) && SystemNotifications.IsArrival((int)message, wParam) is { } arrived)
+                        _camera.Changed(arrived);
+                    else
+                        OnDeviceChanged(path);
+                }
                 return null;
             case WindowMessage.DisplayChange:
                 // HDR off, a monitor in or out, another resolution: the driver may have dropped

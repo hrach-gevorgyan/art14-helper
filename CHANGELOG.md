@@ -6,7 +6,14 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Magnetic camera popups match what really happens. Attaching the camera on top of the screen
+  now shows "Camera connected" with which way it faces (or the F8 privacy reminder), and
+  putting it into its storage slot shows "Camera stored". Before, the slot events were read
+  as attaching and removing, and attaching itself showed nothing.
+
 ### Added
+- Keyboard light can turn off after 5 or 10 seconds idle too, as in HONOR's own settings.
 - Phone transfer: photos and files between the laptop and any phone over your Wi-Fi, with
   no app or account on the phone. Scan the QR code, and the phone's browser shows one list
   of what went each way, with a button to send. Files from the phone go to

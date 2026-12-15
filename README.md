@@ -54,7 +54,8 @@ memory and no CPU at rest.
 - Fn lock: standard F-keys or media keys.
 - F7 mutes the microphone for every app and lights its LED; F8 is a camera privacy switch
   that works even during a call; F10 and F11 open an app of your choice.
-- A popup when the magnetic camera is taken off or put back, with a reminder when F8
+- A popup when the magnetic camera is connected (and which way it faces) or stored, with
+  a reminder when F8
   privacy is still on.
 
 **Touchpad**
@@ -101,7 +102,7 @@ memory and no CPU at rest.
 
 Popups look and move like Windows 11's own volume flyout. They appear only when you need
 them: for a key or gesture (F7, F8, Fn+Space, the touchpad key, the knuckle screenshot),
-for something that changed by itself (the charger plugged in, the camera taken off or put back, Auto switching the refresh
+for something that changed by itself (the charger plugged in, the camera connected or stored, Auto switching the refresh
 rate, keep awake running out), or when a choice couldn't be applied. A choice you just made
 in the menu or the settings window shows no popup: you can already see it. With Windows'
 animation effects turned off, popups appear without motion.

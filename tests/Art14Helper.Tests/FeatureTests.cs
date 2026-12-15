@@ -79,20 +79,36 @@ public class FeatureTests
     }
 
     [Fact]
-    public void ReportsCameraChangesOnly()
+    public void ReportsCameraSlotChangesOnly()
     {
         using var keys = new BiosKeys(() => false);
-        var camera = new List<bool>();
-        keys.CameraDocked += camera.Add;
+        var stored = new List<bool>();
+        keys.CameraStowed += stored.Add;
 
-        keys.Dispatch(0x2E0);   // taken off
+        keys.Dispatch(0x2E0);   // taken out of the slot
         keys.Dispatch(0x2E0);   // repeated: no change
-        keys.Dispatch(0x2E1);   // put back
+        keys.Dispatch(0x2E2);   // turned to face the user: reported by the USB reconnect instead
+        keys.Dispatch(0x2E1);   // put into the slot
         keys.Dispatch(0x2E1);   // re-announced: no change
         keys.Dispatch(0x2E0);
 
-        Assert.Equal([false, true, false], camera);
+        Assert.Equal([false, true, false], stored);
     }
+
+    [Theory]
+    [InlineData(new byte[] { 0, 1, 0 }, false)]
+    [InlineData(new byte[] { 0, 1, 1 }, true)]
+    [InlineData(new byte[] { 0, 1, 7 }, null)]
+    [InlineData(new byte[] { 0, 1 }, null)]
+    public void CameraDirectionComesFromTheThirdReplyByte(byte[] reply, bool? facingAway)
+        => Assert.Equal(facingAway, CameraWatch.FacingAwayFrom(reply));
+
+    [Theory]
+    [InlineData(@"\\?\USB#VID_3277&PID_00A8#6&1f756ef5&0&4#{a5dcbf10-6530-11d2-901f-00c04fb951ed}", true)]
+    [InlineData(@"\\?\usb#vid_3277&pid_00a8#x#{a5dcbf10-6530-11d2-901f-00c04fb951ed}", true)]
+    [InlineData(@"\\?\USB#VID_046D&PID_0825#y#{a5dcbf10-6530-11d2-901f-00c04fb951ed}", false)]
+    public void RecognisesTheMagneticCamera(string path, bool expected)
+        => Assert.Equal(expected, CameraWatch.IsCameraPath(path));
 
     [Fact]
     public void PopupAppearsVisibleFirstThenGlidesIntoPlace()

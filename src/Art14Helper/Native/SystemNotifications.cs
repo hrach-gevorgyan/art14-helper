@@ -48,6 +48,30 @@ internal static unsafe partial class SystemNotifications
         return RegisterDeviceNotificationW(window, &filter, ToWindowHandle);
     }
 
+    /// <summary>GUID_DEVINTERFACE_USB_DEVICE: every USB device.</summary>
+    private static readonly Guid UsbDevices = new("A5DCBF10-6530-11D2-901F-00C04FB951ED");
+
+    /// <summary>Sends WM_DEVICECHANGE to <paramref name="window"/> when a USB device comes or goes (the magnetic camera).</summary>
+    internal static DeviceSubscription WatchUsbDevices(IntPtr window)
+    {
+        var filter = new DeviceInterfaceHeader
+        {
+            Size = sizeof(DeviceInterfaceHeader),
+            DeviceType = DbtDevTypDeviceInterface,
+            ClassGuid = UsbDevices
+        };
+        return RegisterDeviceNotificationW(window, &filter, ToWindowHandle);
+    }
+
+    /// <summary>Whether a WM_DEVICECHANGE reports an arrival (true) or a removal (false); null for other messages.</summary>
+    internal static bool? IsArrival(int message, IntPtr wParam)
+        => message != WmDeviceChange ? null : (int)(long)wParam switch
+        {
+            DbtDeviceArrival => true,
+            DbtDeviceRemoveComplete => false,
+            _ => null
+        };
+
     /// <summary>The display state a window message reports (0 off, 1 on, 2 dimmed), or null for other messages.</summary>
     internal static int? DisplayState(int message, IntPtr wParam, IntPtr lParam)
     {
