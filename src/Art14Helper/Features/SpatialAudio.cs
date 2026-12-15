@@ -17,12 +17,37 @@ internal static class SpatialAudioController
     private const int Spatial = 11;
     private const int Stereo = 1;
 
-    /// <summary>Does this laptop have the HONOR/Awinic audio effect at all.</summary>
+    /// <summary>
+    /// Does this laptop have the HONOR/Awinic audio effect at all: its settings exist, or its
+    /// driver components are installed. The settings only appear once PC Manager changed the
+    /// mode, so on a fresh Windows (or one that never had PC Manager) only the drivers tell.
+    /// </summary>
     internal static bool IsSupported()
     {
         using var awinic = Registry.LocalMachine.OpenSubKey(AwinicKey);
         using var honor = Registry.LocalMachine.OpenSubKey(HonorKey);
-        return awinic is not null || honor is not null;
+        return awinic is not null || honor is not null || DriversInstalled.Value;
+    }
+
+    // The audio effect extensions HONOR's driver package installs (Awinic's and HONOR's own APOs).
+    private static readonly string[] EffectDrivers = ["awinicapoextension.inf_", "honorapoextension.inf_"];
+
+    private static readonly Lazy<bool> DriversInstalled = new(() => HasEffectDriver(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "DriverStore", "FileRepository")));
+
+    /// <summary>Whether the driver store holds one of HONOR's audio effect extensions.</summary>
+    internal static bool HasEffectDriver(string driverStore)
+    {
+        try
+        {
+            return Directory.EnumerateDirectories(driverStore)
+                .Select(Path.GetFileName)
+                .Any(name => name is not null && EffectDrivers.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>true = spatial, false = stereo, null = unknown.</summary>
