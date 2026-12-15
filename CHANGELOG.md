@@ -11,6 +11,10 @@ All notable changes to Art14 Helper. The format follows
   for example after a fresh Windows install. The app looked for the settings PC Manager
   creates; it now recognises HONOR's audio drivers themselves and creates the settings the
   first time.
+- Setup no longer says "Setup failed" after a successful install. On some systems Windows
+  refused to start the freshly installed app from the download folder; setup now starts it
+  from its program folder, falls back to the sign-in task, and if neither works tells you
+  the install is done and to start the app from the Start menu.
 
 ## [1.3.2] - 2026-11-29
 

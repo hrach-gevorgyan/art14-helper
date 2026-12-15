@@ -153,14 +153,57 @@ internal static class Installer
         Log.Info("Installed to " + InstalledExe);
 
         progress(T("Starting…"));
-        // Normally started directly (inherits this elevated process), not through the logon
-        // task: the task may still count the copy stopped a moment ago as running and would
-        // ignore a new start. Detached, the task goes first; if it doesn't start, directly.
-        if (!detached || !Autostart.TryStartNow(InstalledExe))
-            Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true })?.Dispose();
+        // The app is in place: from here on nothing may turn the install into a failure.
+        if (!StartInstalledApp(detached))
+            return update
+                ? T("{0} is updated. Start it from the Start menu.", AppInfo.Name)
+                : T("{0} is installed. Start it from the Start menu.", AppInfo.Name);
         return update
             ? T("{0} is updated and running in the tray.", AppInfo.Name)
             : T("{0} is installed and running in the tray. Left-click its icon to open it; it's also in the Start menu.", AppInfo.Name);
+    }
+
+    /// <summary>
+    /// Starts the installed copy after an install or update; false when nothing started (it's
+    /// logged; never throws). Normally directly first (inherits this elevated process), not
+    /// through the logon task: the task may still count the copy stopped a moment ago as
+    /// running and would ignore a new start. Detached (silent installs), the task goes first.
+    /// The direct start runs in the program folder: inheriting the folder the setup exe was
+    /// started from (Downloads) made Windows refuse it with "access denied" on some systems.
+    /// </summary>
+    private static bool StartInstalledApp(bool detached)
+    {
+        bool ViaShell()
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(InstalledExe) { UseShellExecute = true, WorkingDirectory = InstallDirectory })?.Dispose();
+                return true;
+            }
+            catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
+            {
+                Log.Error("Installed app not started directly", exception);
+                return false;
+            }
+        }
+
+        bool ViaTask()
+        {
+            try
+            {
+                return Autostart.TryStartNow(InstalledExe);
+            }
+            catch (Exception exception) when (exception is Win32Exception or InvalidOperationException or IOException)
+            {
+                Log.Error("Installed app not started through the sign-in task", exception);
+                return false;
+            }
+        }
+
+        var started = detached ? ViaTask() || ViaShell() : ViaShell() || ViaTask();
+        if (!started)
+            Log.Error("The installed app didn't start; it can be started from the Start menu");
+        return started;
     }
 
     /// <summary>
