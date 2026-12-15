@@ -433,5 +433,7 @@
   "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. Install it on the Drivers page.": "Windows 安装的荣耀音频缺少音效驱动，因此空间音效和立体声听起来一样。请在“驱动”页面安装。",
   "from Microsoft's driver catalog, {0:0.0} MB": "来自 Microsoft 驱动目录，{0:0.0} MB",
   "{0} is installed.\nRestart Windows to finish.": "{0} 已安装。\n请重启 Windows 以完成。",
-  "{0} is installed. Start playback again to hear it.": "{0} 已安装。重新开始播放即可听到效果。"
+  "{0} is installed. Start playback again to hear it.": "{0} 已安装。重新开始播放即可听到效果。",
+  "The modes change vivid colors, such as bright greens and reds; white and grays stay as they are. Compare them on a colorful photo.": "这些模式会改变鲜艳的颜色，例如亮绿色和红色；白色和灰色保持不变。请在色彩丰富的照片上比较。",
+  "The modes change vivid colors and move white to the standard, slightly warmer D65 white.": "这些模式会改变鲜艳的颜色，并将白色调整为标准、略暖的 D65 白色。"
 }

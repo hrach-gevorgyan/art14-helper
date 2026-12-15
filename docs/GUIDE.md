@@ -119,6 +119,12 @@ is always exact.
 **Color modes do nothing.** They need HDR off. The chosen mode comes back by itself when
 HDR is turned off.
 
+**Every color mode looks the same.** With **Keep native white** on (the default), the modes
+change only vivid colors: bright greens, reds and blues become truer, while white, grays and
+skin tones stay as they are. A desktop of windows and text therefore looks identical; compare
+the modes on a colorful photo instead. Turn **Keep native white** off and sRGB and P3 also
+move white to the standard, slightly warmer D65.
+
 **Spatial and stereo sound the same, or Sound says "Sound effects driver missing".** After a
 clean Windows install, Windows Update may install HONOR's audio driver without its effects
 engines, so nothing applies the mode. On the Art 14 the Drivers page lists them under

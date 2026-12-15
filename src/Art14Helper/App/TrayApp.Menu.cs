@@ -172,7 +172,12 @@ internal sealed partial class TrayApp
                 tooltip: T("sRGB and P3 need SDR. Turn HDR off in Windows Settings > Display and the chosen mode returns by itself."));
             return;
         }
-        menu.AddItem(T("Color mode"), null, enabled: false);
+        // The modes mostly reshape saturated colors; with native white, white and grays don't move at
+        // all, so a desktop of windows and text looks the same in every mode. Said up front.
+        menu.AddItem(T("Color mode"), null, enabled: false,
+            tooltip: AppSettings.ColorNativeWhite
+                ? T("The modes change vivid colors, such as bright greens and reds; white and grays stay as they are. Compare them on a colorful photo.")
+                : T("The modes change vivid colors and move white to the standard, slightly warmer D65 white."));
         var mode = ColorModeService.Current;
         AddColorMode(menu, ColorMode.Native, T("Native"), mode, T("Everything the panel can show: the most vivid."));
         AddColorMode(menu, ColorMode.Srgb, "sRGB", mode, T("Calibrated sRGB: true colors for the web, photos and office work."));
