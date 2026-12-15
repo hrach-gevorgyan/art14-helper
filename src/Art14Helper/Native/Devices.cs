@@ -26,11 +26,13 @@ internal static unsafe partial class Devices
     private const uint Success = 0, BufferSmall = 0x1A;   // CR_*
     private const uint OnlyPresent = 0x100;               // CM_GETIDLIST_FILTER_PRESENT
     private const uint StringType = 0x12;                 // DEVPROP_TYPE_STRING
+    private const uint StringListType = 0x2012;           // DEVPROP_TYPE_STRING_LIST
 
     private static readonly Guid General = new("A45C254E-DF1C-4EFD-8020-67D146A850E0");      // DEVPKEY_Device_*
     private static readonly Guid DriverInfo = new("A8B865DD-2E3D-4094-AD97-E593A70C75D6");   // DEVPKEY_Device_Driver*
     private static readonly PropertyKey DescriptionKey = new(General, 2);
     private static readonly PropertyKey FriendlyNameKey = new(General, 14);
+    private static readonly PropertyKey HardwareIdsKey = new(General, 3);
     private static readonly PropertyKey ClassKey = new(General, 9);
     private static readonly PropertyKey DriverVersionKey = new(DriverInfo, 3);
     private static readonly PropertyKey DriverProviderKey = new(DriverInfo, 9);
@@ -83,8 +85,21 @@ internal static unsafe partial class Devices
         return [];
     }
 
+    /// <summary>
+    /// A device's hardware IDs (HID_DEVICE_UP:000D_U:0004 for any touch screen, for example): the
+    /// same in every Windows language, and kept while the device is disabled. Empty when it isn't there.
+    /// </summary>
+    internal static List<string> HardwareIds(string instanceId)
+        => CM_Locate_DevNodeW(out var node, instanceId, 0) == Success && Property(node, HardwareIdsKey, StringListType) is { } bytes
+            ? Hid.SplitMultiString(MemoryMarshal.Cast<byte, char>(bytes))
+            : [];
+
     /// <summary>A string property of a device node; null when it has none.</summary>
     private static string? Text(uint node, PropertyKey key)
+        => Property(node, key, StringType) is { } bytes ? Decode(bytes) : null;
+
+    /// <summary>A property's bytes when it has the expected type; null otherwise.</summary>
+    private static byte[]? Property(uint node, PropertyKey key, uint expectedType)
     {
         Span<byte> small = stackalloc byte[512];
         var size = (uint)small.Length;
@@ -93,13 +108,13 @@ internal static unsafe partial class Devices
         fixed (byte* buffer = small)
             result = CM_Get_DevNode_PropertyW(node, &key, &type, buffer, &size, 0);
         if (result == Success)
-            return type == StringType ? Decode(small[..(int)size]) : null;
+            return type == expectedType ? small[..(int)size].ToArray() : null;
         if (result != BufferSmall)
             return null;
         var large = new byte[size];
         fixed (byte* buffer = large)
             result = CM_Get_DevNode_PropertyW(node, &key, &type, buffer, &size, 0);
-        return result == Success && type == StringType ? Decode(large.AsSpan(0, (int)size)) : null;
+        return result == Success && type == expectedType ? large.AsSpan(0, (int)size).ToArray() : null;
     }
 
     private static string? Decode(ReadOnlySpan<byte> bytes)

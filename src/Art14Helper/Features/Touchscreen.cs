@@ -44,17 +44,28 @@ internal static class TouchscreenControl
         }
     }
 
+    /// <summary>
+    /// A HID device is a touch screen by its hardware ID for the touch screen usage (digitizer page
+    /// 0x0D, usage 0x04), which every touch screen has whatever its maker and the Windows language,
+    /// and which stays while it's disabled. The English name and the Art 14's FocalTech touch
+    /// collection (COL01) are kept as a fallback.
+    /// </summary>
+    internal static bool IsTouchScreen(string displayName, string instanceId, Func<IReadOnlyCollection<string>> hardwareIds)
+        => displayName.Contains("touch screen", StringComparison.OrdinalIgnoreCase)
+           || instanceId.StartsWith(@"HID\FTSC1000&COL01", StringComparison.OrdinalIgnoreCase)
+           || hardwareIds().Contains(TouchScreenHardwareId, StringComparer.OrdinalIgnoreCase);
+
+    private const string TouchScreenHardwareId = "HID_DEVICE_UP:000D_U:0004";
+
     private static List<string> Devices()
     {
         if (_devices is { } known)
             return known;
         try
         {
-            // Recognised by the English name, or by the Art 14's touch collection (COL01 is the touch screen).
             return _devices = Native.Devices.ListPresent()
                 .Where(device => string.Equals(device.Class, "HIDClass", StringComparison.OrdinalIgnoreCase)
-                    && (device.DisplayName.Contains("touch screen", StringComparison.OrdinalIgnoreCase)
-                        || device.InstanceId.StartsWith(@"HID\FTSC1000&COL01", StringComparison.OrdinalIgnoreCase)))
+                    && IsTouchScreen(device.DisplayName, device.InstanceId, () => Native.Devices.HardwareIds(device.InstanceId)))
                 .Select(device => device.InstanceId)
                 .ToList();
         }
