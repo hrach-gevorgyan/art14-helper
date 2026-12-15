@@ -120,6 +120,24 @@ public class FeatureTests
     }
 
     [Fact]
+    public void SpatialSoundIsFoundByItsDriversWithoutPcManagerSettings()
+    {
+        var store = Directory.CreateTempSubdirectory("art14-driverstore-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(store, "realtek.inf_amd64_0001"));
+            Assert.False(SpatialAudioController.HasEffectDriver(store));
+            Directory.CreateDirectory(Path.Combine(store, "HonorApoExtension.inf_amd64_3779e9856515d9ab"));
+            Assert.True(SpatialAudioController.HasEffectDriver(store));
+            Assert.False(SpatialAudioController.HasEffectDriver(Path.Combine(store, "missing")));
+        }
+        finally
+        {
+            Directory.Delete(store, recursive: true);
+        }
+    }
+
+    [Fact]
     public void RepeatedPressesCountOncePerBurst()
     {
         using var keys = new BiosKeys(() => false);

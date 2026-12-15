@@ -6,6 +6,12 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The Sound page (spatial or stereo) is back on laptops where HONOR PC Manager never ran,
+  for example after a fresh Windows install. The app looked for the settings PC Manager
+  creates; it now recognises HONOR's audio drivers themselves and creates the settings the
+  first time.
+
 ## [1.3.2] - 2026-11-29
 
 ### Fixed
