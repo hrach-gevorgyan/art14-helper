@@ -20,6 +20,8 @@ instance `HWMI_0`. Only administrators may call it.
 | Temperature | `0x02` | `0x02` | zone: `0x00` CPU, `0x0E` battery | byte 2: °C |
 | Fan speed | `0x02` | `0x08` | fan: `0` or `1` | bytes 1–2: rpm, bytes 3–4: the firmware's target (16-bit LE) |
 | Fn lock | `0x04` | `0x07` | `1` standard F-keys, `2` media keys | — |
+| Fn lock, read | `0x04` | `0x06` | — | byte 1: `1` standard F-keys, `2` media keys (AML `GFRS`, EC bit `FNST`; read only, not yet used) |
+| Magnetic camera state | `0x06` | `0x37` | — | byte 1: `1` out of its slot; byte 2: `0` lens faces the user, `1` faces away (AML `GCST`) |
 | Microphone LED | `0x04` | `0x0B` | `0` off, `1` on | — |
 | Keyboard idle timeout | `0x06` | `0x11` | seconds, 16-bit little-endian (`0` = stay on) | — |
 | Keyboard mode, read | `0x06` | `0x13` | — | byte 1: mode code |
@@ -57,7 +59,10 @@ property are the event code.
 | `0x28E` | F12 | Opens the screen snip (`ms-screenclip:`) |
 | `0x283` / `0x2A3` | Touchpad turned on / off by the firmware | Popup |
 | `0x2B1`–`0x2B4` | Fn+Space set the keyboard light: off, dim, bright, Auto | Stores the mode, Auto starts or stops, popup |
-| `0x2E0` / `0x2E1` | Magnetic camera taken off / put back on the screen | Popup; when put back with the F8 privacy switch on, says so |
+| `0x2E0` / `0x2E1` | Magnetic camera taken out of / put into its storage slot | "Camera stored" popup when put away |
+| `0x2E2` / `0x2E3` | Attached camera turned to face the user / away | Ignored: the USB reconnect that follows is reported instead |
+
+Attaching the camera on top of the screen is not a BIOS event: it connects as USB camera `3277:00A8`. The app watches that device and shows "connected" with the direction from `06 37`. Attached facing away, the camera reconnects once by itself about two seconds later; a return within 2.5 s shows nothing unless the direction changed. Taking it off is only logged ("Camera stored" follows when it goes into the slot).
 | `0x109` | Charger plugged in or out | Not used (Windows' own power broadcast is used) |
 | `0x281` / `0x282` | Screen brightness went down / up (touchpad left edge or keys) | Not used (Windows shows its own brightness flyout) |
 

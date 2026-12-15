@@ -58,10 +58,8 @@
   "Calibrated colors with the panel's own cool white instead of a warmer one. Off: standard D65 white, the most accurate.": "校准色彩，但白点采用屏幕原生的冷白色，而非偏暖的标准白色。关闭时：标准 D65 白点，最准确。",
   "Calibrated sRGB: true colors for the web, photos and office work.": "经过校准的 sRGB：适合网页、照片和办公的真实色彩。",
   "Camera": "相机",
-  "Camera attached": "摄像头已连接",
   "Camera off": "摄像头已关闭",
   "Camera on": "摄像头已打开",
-  "Camera removed": "摄像头已移除",
   "Cancel": "取消",
   "Cancelled.": "已取消。",
   "Careful in a bag: a closed laptop that keeps running gets warm and drains the battery.": "放在包里时请注意：合上盖子后仍在运行的笔记本电脑会发热并消耗电池电量。",
@@ -470,5 +468,12 @@
   "Send photos or files": "发送照片或文件",
   "Send photos or files below. Files added on the laptop appear here to save.": "用下方按钮发送照片或文件。在笔记本上添加的文件会出现在这里供保存。",
   "Show the code": "显示二维码",
-  "{0} file(s) ready for the phone": "有 {0} 个文件可供手机获取"
+  "{0} file(s) ready for the phone": "有 {0} 个文件可供手机获取",
+  "After 10 s": "10 秒后",
+  "After 5 s": "5 秒后",
+  "Camera connected": "摄像头已连接",
+  "Camera stored": "摄像头已收纳",
+  "Camera turned around": "摄像头已翻转",
+  "Facing away from you": "朝向外侧",
+  "Facing you": "朝向您"
 }

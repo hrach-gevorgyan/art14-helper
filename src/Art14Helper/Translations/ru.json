@@ -58,10 +58,8 @@
   "Calibrated colors with the panel's own cool white instead of a warmer one. Off: standard D65 white, the most accurate.": "Откалиброванные цвета с исходным (более холодным) белым панели вместо тёплого. Выкл.: стандартный белый D65, самый точный.",
   "Calibrated sRGB: true colors for the web, photos and office work.": "Откалиброванный sRGB: точные цвета для интернета, фото и офисной работы.",
   "Camera": "Камера",
-  "Camera attached": "Камера подключена",
   "Camera off": "Камера выключена",
   "Camera on": "Камера включена",
-  "Camera removed": "Камера отключена",
   "Cancel": "Отмена",
   "Cancelled.": "Отменено.",
   "Careful in a bag: a closed laptop that keeps running gets warm and drains the battery.": "Осторожно, если ноутбук в сумке: закрытый, но работающий ноутбук нагревается и разряжает батарею.",
@@ -470,5 +468,12 @@
   "Send photos or files": "Отправить фото или файлы",
   "Send photos or files below. Files added on the laptop appear here to save.": "Отправьте фото или файлы кнопкой ниже. Файлы, добавленные на ноутбуке, появятся здесь для сохранения.",
   "Show the code": "Показать код",
-  "{0} file(s) ready for the phone": "Файлов готово для телефона: {0}"
+  "{0} file(s) ready for the phone": "Файлов готово для телефона: {0}",
+  "After 10 s": "Через 10 с",
+  "After 5 s": "Через 5 с",
+  "Camera connected": "Камера подключена",
+  "Camera stored": "Камера убрана",
+  "Camera turned around": "Камера развёрнута",
+  "Facing away from you": "Смотрит от вас",
+  "Facing you": "Смотрит на вас"
 }

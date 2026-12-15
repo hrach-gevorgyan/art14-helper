@@ -41,11 +41,13 @@ internal sealed class BiosKeys(Func<bool> ignoreLightEvents) : IDisposable
     };
 
     private const uint TouchpadTurnedOn = 0x283, TouchpadTurnedOff = 0x2A3;
-    private const uint CameraRemoved = 0x2E0, CameraAttached = 0x2E1;
+    // The magnetic camera's storage slot: taken out of it, put back into it. Attaching it on top
+    // of the screen is a USB connection (see CameraWatch), not one of these.
+    private const uint CameraTakenOut = 0x2E0, CameraStored = 0x2E1, CameraFacingYou = 0x2E2, CameraFacingAway = 0x2E3;
 
     private readonly Dictionary<BiosKey, long> _lastSeen = [];
     private readonly HashSet<uint> _unknownLogged = [];   // only the WMI event thread touches it
-    private bool? _cameraAttached;                        // the same
+    private bool? _cameraStored;                          // the same
     private IDisposable? _subscription;
 
     /// <summary>A key was pressed (repeats already filtered out).</summary>
@@ -57,8 +59,8 @@ internal sealed class BiosKeys(Func<bool> ignoreLightEvents) : IDisposable
     /// <summary>The firmware changed the keyboard light (Fn+Space).</summary>
     internal event Action<KeyboardLight>? LightChanged;
 
-    /// <summary>The magnetic camera was put on (true) or taken off (false) the screen.</summary>
-    internal event Action<bool>? CameraDocked;
+    /// <summary>The magnetic camera was put into its storage slot (true) or taken out of it (false).</summary>
+    internal event Action<bool>? CameraStowed;
 
     internal void Start() => _subscription = Wmi.Watch(@"root\wmi", "SELECT * FROM OemWMIEvent", OnEvent);
 
@@ -95,15 +97,20 @@ internal sealed class BiosKeys(Func<bool> ignoreLightEvents) : IDisposable
             if (!ignoreLightEvents())
                 LightChanged?.Invoke(light);   // ignored right after wake, when the firmware re-announces its own mode
         }
-        else if (code is CameraRemoved or CameraAttached)
+        else if (code is CameraTakenOut or CameraStored)
         {
             // A state: only a change counts, so a repeated or re-announced event shows nothing.
-            var attached = code == CameraAttached;
-            if (_cameraAttached != attached)
+            var stored = code == CameraStored;
+            if (_cameraStored != stored)
             {
-                _cameraAttached = attached;
-                CameraDocked?.Invoke(attached);
+                _cameraStored = stored;
+                CameraStowed?.Invoke(stored);
             }
+        }
+        else if (code is CameraFacingYou or CameraFacingAway)
+        {
+            // Turning the attached camera around also reconnects it over USB, which CameraWatch
+            // reports with the new direction; nothing to show here.
         }
         else if (_unknownLogged.Add(code))
             Log.Info($"BIOS event 0x{code:X3} not used");   // once per code: brightness and charger events repeat a lot

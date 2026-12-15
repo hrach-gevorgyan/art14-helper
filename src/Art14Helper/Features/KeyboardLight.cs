@@ -78,7 +78,7 @@ internal static class KeyboardLights
     }
 
     /// <summary>The timeouts HONOR's own software offers; nothing else goes to the BIOS.</summary>
-    internal static readonly ushort[] IdleChoices = [0, 15, 30, 60, 300];
+    internal static readonly ushort[] IdleChoices = [0, 5, 10, 15, 30, 60, 300];   // HONOR PC Manager's choices
 
     /// <summary>Seconds without typing before the light goes out; 0 keeps it on.</summary>
     internal static void SetIdleTimeout(ushort seconds)
@@ -155,7 +155,7 @@ internal static class KeyboardLightMenu
         [(KeyboardLight.Off, N("Off")), (KeyboardLight.Dim, N("Dim")), (KeyboardLight.Bright, N("Bright")), (KeyboardLight.Auto, N("Auto"))];
 
     private static readonly (ushort Seconds, string Text)[] IdleTimes =
-        [(0, N("Stay on")), (15, N("After 15 s")), (30, N("After 30 s")), (60, N("After 1 min")), (300, N("After 5 min"))];
+        [(0, N("Stay on")), (5, N("After 5 s")), (10, N("After 10 s")), (15, N("After 15 s")), (30, N("After 30 s")), (60, N("After 1 min")), (300, N("After 5 min"))];
 
     internal static void Build(IMenuBuilder menu)
     {

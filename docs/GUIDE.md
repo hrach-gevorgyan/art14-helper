@@ -32,7 +32,8 @@ didn't just do yourself and can't see otherwise:
   screenshot;
 - something that changed by itself: the charger plugged in (charge level, time to the
   limit or why it isn't charging), Auto switching the refresh rate, keep awake running out,
-  the magnetic camera taken off or put back (with a reminder when F8 privacy is on), limited
+  the magnetic camera connected (which way it faces, or a reminder when F8 privacy is on),
+  or stored, limited
   mode, and a new version when the update notice is on;
 - a choice that didn't apply, with the reason (for example "Turn off HDR first");
 - a result you can't see: diagnostics copied, settings restored.
