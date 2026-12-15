@@ -80,8 +80,11 @@ internal sealed partial class TrayApp
     internal static void BuildMenu(IMenuBuilder menu, Action openDrivers)
     {
         KeepAwakeMenu.Build(menu.AddSubMenu(T("Keep awake"), T("Stops the laptop from sleeping, for a while or while you work remotely.")));
-        ChargeLimitMenu.Build(menu.AddSubMenu(T("Charge limit"), T("Keeps the battery below full, so it ages slower.")));
-        KeyboardLightMenu.Build(menu.AddSubMenu(T("Keyboard"), T("Backlight level, and when it turns off.")));
+        // On another HONOR model only what its BIOS confirmed (see BiosSupport).
+        if (BiosSupport.ChargeLimit)
+            ChargeLimitMenu.Build(menu.AddSubMenu(T("Charge limit"), T("Keeps the battery below full, so it ages slower.")));
+        if (BiosSupport.KeyboardLight)
+            KeyboardLightMenu.Build(menu.AddSubMenu(T("Keyboard"), T("Backlight level, and when it turns off.")));
         Art14Menu.BuildFnLock(menu.AddSubMenu(T("Fn lock"), T("What the top row of keys does without Fn.")));
         Art14Menu.BuildHotkeys(menu.AddSubMenu(T("F10 / F11 keys"), T("What F10 and F11 open while the top row is set to media keys.")));
         if (TouchpadLink.IsPresent)

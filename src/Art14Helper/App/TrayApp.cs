@@ -94,6 +94,7 @@ internal sealed partial class TrayApp : IDisposable
             // so the first tray menu doesn't search for it.
             Step("touchpad settings", TouchpadSettings.Reapply);
         });
+        _ = Task.Run(() => Step("BIOS features", BiosSupport.Probe));
         _ = Task.Run(async () =>
         {
             // First run only; may wait for a UAC answer, which holds up just this group.

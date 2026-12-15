@@ -13,6 +13,12 @@ All notable changes to Art14 Helper. The format follows
   features, and whether the light sensor and HONOR's camera driver are there. Model IDs
   only, never serial numbers.
 
+### Changed
+- Careful on HONOR laptops other than the MagicBook Art 14: the charge limit and keyboard
+  light appear only once that laptop's BIOS confirms them, and the first start changes
+  nothing there (no charge limit, keyboard mode, Fn mode or color mode) until you choose it.
+  The Art 14 works exactly as before.
+
 ### Fixed
 - F8 no longer says "Camera off" on a laptop without HONOR's camera driver, where nothing
   turns the picture black; it says the switch needs that driver.

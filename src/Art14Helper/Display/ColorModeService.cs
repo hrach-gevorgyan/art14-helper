@@ -42,11 +42,19 @@ internal static class ColorModeService
     /// <summary>Null until the startup probe has run.</summary>
     internal static bool? IsSupported => _support < 0 ? null : _support == 1;
 
-    internal static ColorMode? Current => AppSettings.ColorMode;
+    /// <summary>The mode in use. Another model starts untouched, which is Native, until the user picks one.</summary>
+    internal static ColorMode? Current => AppSettings.ColorMode ?? (BiosSupport.IsArt14 ? null : ColorMode.Native);
 
     /// <summary>
-    /// Startup: checks support once and applies the saved mode. Never chosen yet (fresh install) means sRGB: most Windows
-    /// content is sRGB and most apps aren't color-managed.
+    /// The mode to put on the screen: the saved one, else the default on the Art 14. On another
+    /// model nothing until the user picks a mode: its panel data (EDID) may be too rough to
+    /// calibrate from without anyone asking.
+    /// </summary>
+    private static ColorMode? ModeToApply => AppSettings.ColorMode ?? (BiosSupport.IsArt14 ? DefaultMode : null);
+
+    /// <summary>
+    /// Startup: checks support once and applies the saved mode. Never chosen yet (fresh install) means
+    /// <see cref="DefaultMode"/> on the Art 14, and nothing on another model.
     /// </summary>
     internal static void Initialize()
     {
@@ -82,7 +90,11 @@ internal static class ColorModeService
                 Log.Info("Color: HDR is on, color mode waits until it is off");
                 return;
             }
-            var mode = AppSettings.ColorMode ?? DefaultMode;
+            if (ModeToApply is not { } mode)
+            {
+                Log.Info("Color: another model, left as it is until a mode is chosen");
+                return;
+            }
             if (ApplyCore(pipeline, mode))
                 AppSettings.ColorMode = mode;
         }
@@ -111,8 +123,9 @@ internal static class ColorModeService
     {
         if (_support == 0 || DisplayPanel.IsHdrOn())
             return;
-        // Never applied yet (the first start was in HDR): the sRGB default now.
-        var mode = AppSettings.ColorMode ?? DefaultMode;
+        // Never applied yet (the first start was in HDR): the default now. Another model: nothing chosen, nothing to do.
+        if (ModeToApply is not { } mode)
+            return;
         lock (Gate)
         {
             using var pipeline = IntelColorPipeline.Open();
@@ -251,7 +264,7 @@ internal static class ColorModeService
     {
         var before = AppSettings.ColorNativeWhite;
         AppSettings.ColorNativeWhite = on;   // Set reads it
-        var mode = AppSettings.ColorMode ?? DefaultMode;
+        var mode = ModeToApply ?? ColorMode.Native;
         var result = mode == ColorMode.Native ? ColorModeResult.Applied : Set(mode);
         if (result != ColorModeResult.Applied)
             AppSettings.ColorNativeWhite = before;
