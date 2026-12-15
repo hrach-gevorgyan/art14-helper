@@ -31,7 +31,7 @@ One 10 MB exe in English, Russian and Chinese. No services, no telemetry, no ads
   click, retries the BIOS after boot or wake, and logs why it ever closed.
 - **Accessible:** full keyboard control, a tray menu screen readers can read, and popups that
   follow Windows' animation setting. See [Accessibility](ACCESSIBILITY.md).
-- **Tested:** about 280 unit tests, and a self-test of the built exe on every change.
+- **Tested:** about 320 unit tests, and a self-test of the built exe on every change.
 
 ## Why
 
