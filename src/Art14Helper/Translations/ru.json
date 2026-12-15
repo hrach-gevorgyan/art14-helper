@@ -433,5 +433,7 @@
   "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. Install it on the Drivers page.": "Windows установила звук HONOR без драйвера эффектов, поэтому объёмный и стерео звучат одинаково. Установите его на странице «Драйверы».",
   "from Microsoft's driver catalog, {0:0.0} MB": "из каталога драйверов Microsoft, {0:0.0} МБ",
   "{0} is installed.\nRestart Windows to finish.": "{0}: установлено.\nПерезагрузите Windows, чтобы завершить.",
-  "{0} is installed. Start playback again to hear it.": "{0}: установлено. Запустите воспроизведение заново, чтобы услышать."
+  "{0} is installed. Start playback again to hear it.": "{0}: установлено. Запустите воспроизведение заново, чтобы услышать.",
+  "The modes change vivid colors, such as bright greens and reds; white and grays stay as they are. Compare them on a colorful photo.": "Режимы меняют насыщенные цвета, например яркие зелёные и красные; белый и серые остаются прежними. Сравнивайте их на красочной фотографии.",
+  "The modes change vivid colors and move white to the standard, slightly warmer D65 white.": "Режимы меняют насыщенные цвета и сдвигают белый к стандартному, чуть более тёплому белому D65."
 }

@@ -6,6 +6,11 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The Display page says what the color modes change: vivid colors, while white and grays
+  stay as they are with "Keep native white" on. It explains why a desktop of windows and
+  text looks the same in every mode. The user guide has the same answer.
+
 ## [1.3.3] - 2026-12-15
 
 ### Added
