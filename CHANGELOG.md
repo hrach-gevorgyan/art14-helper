@@ -20,6 +20,10 @@ All notable changes to Art14 Helper. The format follows
   The Art 14 works exactly as before.
 
 ### Fixed
+- The Sound page says "Sound effects driver missing" when Windows installed HONOR's audio
+  without its effects engines (common after a clean install), instead of a spatial/stereo
+  switch that changes nothing. The user guide explains how to add them from Microsoft's
+  Update Catalog.
 - F8 no longer says "Camera off" on a laptop without HONOR's camera driver, where nothing
   turns the picture black; it says the switch needs that driver.
 - On a 60 Hz screen the Display menu shows the one rate instead of "60 Hz" twice, and the
