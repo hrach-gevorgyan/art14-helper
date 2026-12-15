@@ -48,6 +48,9 @@ internal static class AppSettings
     internal static TouchpadVibration? TouchpadVibration { get => GetEnum<TouchpadVibration>("Touchpad.Vibration"); set => SetEnum("Touchpad.Vibration", value); }
     internal static TouchpadPress? TouchpadPress { get => GetEnum<TouchpadPress>("Touchpad.PressSensitivity"); set => SetEnum("Touchpad.PressSensitivity", value); }
     internal static bool? KnuckleScreenshot { get => GetFlag("Touchpad.KnuckleScreenshot"); set => SetFlag("Touchpad.KnuckleScreenshot", value); }
+
+    /// <summary>A phone tapping the palm rest's NFC spot opens Phone transfer; on by default.</summary>
+    internal static bool PhoneTapOpensTransfer { get => GetFlag("Transfer.OnTap") ?? true; set => SetFlag("Transfer.OnTap", value); }
     internal static bool? GetTouchpadEdge(TouchpadEdge edge) => GetFlag("Touchpad.Edge." + edge);
     internal static void SetTouchpadEdge(TouchpadEdge edge, bool? on) => SetFlag("Touchpad.Edge." + edge, on);
 

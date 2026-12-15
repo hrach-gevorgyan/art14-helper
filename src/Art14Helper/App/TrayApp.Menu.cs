@@ -4,6 +4,8 @@ namespace Art14Helper;
 internal sealed partial class TrayApp
 {
     private SettingsWindow? _settings;
+    private PhoneTransferWindow? _transfer;
+    private volatile NfcTap? _nfcTap;
     private TrayMenu? _openMenu;
 
     private void ShowMenu()
@@ -71,13 +73,13 @@ internal sealed partial class TrayApp
     }
 
     /// <summary>Every choice except Settings, Start with Windows and Exit; the settings window shows the same.</summary>
-    private void BuildMenu(IMenuBuilder menu) => BuildMenu(menu, () => ShowSettings(SettingsPages.Drivers));
+    private void BuildMenu(IMenuBuilder menu) => BuildMenu(menu, () => ShowSettings(SettingsPages.Drivers), ShowPhoneTransfer);
 
     /// <summary>
     /// The same menu without the running app: only <paramref name="openDrivers"/> needs it.
     /// Reads the current state; building it changes nothing.
     /// </summary>
-    internal static void BuildMenu(IMenuBuilder menu, Action openDrivers)
+    internal static void BuildMenu(IMenuBuilder menu, Action openDrivers, Action? openTransfer = null)
     {
         KeepAwakeMenu.Build(menu.AddSubMenu(T("Keep awake"), T("Stops the laptop from sleeping, for a while or while you work remotely.")));
         // On another HONOR model only what its BIOS confirmed (see BiosSupport).
@@ -96,7 +98,42 @@ internal sealed partial class TrayApp
             PowerModeMenu.Build(menu.AddSubMenu(T("Power mode"), T("Windows' power mode: battery life against speed.")), powerMode);
         Art14Menu.AddTouchscreen(menu);
         menu.AddItem(T("Drivers"), openDrivers, tooltip: T("BIOS and driver updates from HONOR."));
+        if (openTransfer is not null)
+            menu.AddItem(T("Phone transfer"), openTransfer, tooltip: T("Send photos and files between this laptop and any phone over Wi-Fi, with a QR code."));
     }
+
+    /// <summary>Opens Phone transfer, or brings the open one forward.</summary>
+    private void ShowPhoneTransfer()
+    {
+        if (_disposed)
+            return;
+        if (_transfer is { IsOpen: true } open)
+        {
+            open.ShowAndActivate();
+            return;
+        }
+        Efficiency.Set(false);   // full speed while files move
+        _transfer = new PhoneTransferWindow(tapAvailable: _nfcTap is not null);
+        _transfer.Destroyed += () =>
+        {
+            _transfer = null;
+            UiThread.After(2000, () =>
+            {
+                Memory.Trim();
+                if (_settings is null && _transfer is null)
+                    Efficiency.Set(true);
+            });
+        };
+    }
+
+    /// <summary>A phone touched the palm rest (from the NFC thread).</summary>
+    private void OnPhoneTap() => UiThread.Post(() =>
+    {
+        if (!AppSettings.PhoneTapOpensTransfer)
+            return;
+        ShowPhoneTransfer();
+        _transfer?.BringToFront();
+    });
 
     /// <summary>Opens the settings window, on a page if given, or brings the open one forward with fresh values.</summary>
     private void ShowSettings(string? page = null)

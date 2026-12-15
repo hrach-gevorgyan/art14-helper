@@ -6,6 +6,15 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Added
+- Phone transfer: photos and files between the laptop and any phone over your Wi-Fi, with
+  no app or account on the phone. Scan the QR code, and the phone's browser shows one list
+  of what went each way, with a button to send. Files from the phone go to
+  `Downloads\From phone`; files dropped on the window are offered to the phone without
+  being copied. It runs only while its window is open, under a new random link each time.
+- A phone tapping the palm rest's NFC mark opens Phone transfer (read-only; the tag isn't
+  changed).
+
 ### Changed
 - The Display page says what the color modes change: vivid colors, while white and grays
   stay as they are with "Keep native white" on. It explains why a desktop of windows and
