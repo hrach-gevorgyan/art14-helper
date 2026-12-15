@@ -23,10 +23,15 @@ internal static class FirstRunDefaults
             // is stored by then, without resetting choices made in the meantime.
             if (!AppSettings.FirstRunDefaultsStored)
             {
-                AppSettings.ChosenCharge = ChargeLimit.Home;
-                AppSettings.ChosenLight = KeyboardLight.Auto;
-                AppSettings.LightIdleSeconds = 30;
-                AppSettings.FnMode = FnKeyMode.Standard;
+                // BIOS settings only on the Art 14: another model's BIOS may not have them, or
+                // a light sensor for Auto. There they wait until the user picks them.
+                if (BiosSupport.IsArt14)
+                {
+                    AppSettings.ChosenCharge = ChargeLimit.Home;
+                    AppSettings.ChosenLight = KeyboardLight.Auto;
+                    AppSettings.LightIdleSeconds = 30;
+                    AppSettings.FnMode = FnKeyMode.Standard;
+                }
                 AppSettings.F10Action = HotkeyAction.Nothing;
                 AppSettings.F11Action = HotkeyAction.Nothing;
                 AppSettings.TouchpadVibration = TouchpadVibration.Soft;

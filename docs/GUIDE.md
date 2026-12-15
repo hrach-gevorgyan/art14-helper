@@ -73,6 +73,12 @@ Keep awake and its options are off. After that, your choices are kept.
 
 With it off, the app changes nothing until you choose something.
 
+**Other HONOR laptops:** the app is made and tested on the MagicBook Art 14. On another
+model it is careful: the charge limit and keyboard light appear only when that laptop's
+BIOS confirms them, features it can't find (touchpad gestures, color modes) stay hidden,
+and the first start changes no BIOS setting and no screen colors; only what you pick is
+applied. Copy diagnostics shows what the app found, which helps add a model.
+
 ## Privacy and safety
 
 - No telemetry, no accounts, no ads, no self-updater.

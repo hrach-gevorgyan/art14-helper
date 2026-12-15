@@ -186,3 +186,27 @@ public class OtherModelTests
         Assert.Equal(@"In D:\Shots", KnuckleScreenshot.WhereShown(@"D:\Shots"));
     }
 }
+
+public class BiosSupportTests
+{
+    [Theory]
+    [InlineData("MRA-XXX", true)]
+    [InlineData(" mra-w5651 ", true)]
+    [InlineData("BRI-721", false)]
+    [InlineData("DRB-P", false)]
+    [InlineData("HONOR", false)]
+    [InlineData(null, false)]
+    public void KnowsTheArt14ByItsModelName(string? product, bool expected)
+        => Assert.Equal(expected, BiosSupport.IsArt14Model(product));
+
+    [Theory]
+    [InlineData(40, 70, true)]
+    [InlineData(0, 100, true)]
+    [InlineData(0, 0, true)]
+    [InlineData(70, 40, false)]
+    [InlineData(0, 255, false)]
+    [InlineData(null, 70, false)]
+    [InlineData(40, null, false)]
+    public void TrustsOnlyAPlausibleChargeWindow(int? start, int? end, bool expected)
+        => Assert.Equal(expected, BiosSupport.IsChargeWindow((start, end)));
+}
