@@ -132,6 +132,12 @@ internal static class Diagnostics
             : "not found (off, or not reported as built in)");
         Line(text, "  Color data", () => PanelColorimetry.Read()?.Source ?? "none");
         Line(text, "  Intel color control", () => IntelControlLibrary.IsPresent() ? "found" : "not found");
+        Line(text, "  Light sensor", () =>
+        {
+            using var sensor = AmbientLight.Open(1000);
+            return sensor is null ? "not found" : "found";
+        });
+        Line(text, "  HONOR camera driver", () => CameraSwitch.IsSupported() ? "found" : "not found");
         Line(text, "  Touch devices", () => Joined(HidDevices()
             .Where(device => device.UsagePage == DigitizerPage && device.Usage is TouchScreenUsage or TouchPadUsage)
             .Select(device => $"{(device.Usage == TouchScreenUsage ? "touch screen" : "touchpad")} {device.VendorId:X4}:{device.ProductId:X4}")));
