@@ -76,6 +76,8 @@ memory and no CPU at rest.
 
 **Maintenance**
 - BIOS and driver updates from HONOR's catalog, with every download checked.
+- Drivers a clean Windows misses (HONOR's sound effects, needed for spatial sound) installed
+  in one click from Microsoft's own catalog.
 - Driver backup and restore for a clean Windows reinstall, settings backup, and one-click
   diagnostics for bug reports.
 - An optional weekly notice when a new version is out (off by default; it never downloads
@@ -138,6 +140,8 @@ download, read the code and [build it yourself](#build).
 - Only if you turn on **Tell me about new versions** (off by default), the app asks GitHub
   once a week for its latest release, sending nothing but its own version. It only tells
   you; it never downloads anything.
+- Installing a driver Windows Update left out (Drivers page) downloads it from Microsoft's
+  own download server; nothing is sent with it.
 - Nothing else goes over the network.
 - Downloads are checked by HTTPS, SHA-256 and the digital signature of every program file.
 - The app ships no HONOR files.

@@ -27,6 +27,7 @@ internal sealed class DriversPage : IDisposable
     private string? _serialNumber;
     private bool _started;
     private DateTime? _lastCheck;
+    private List<CatalogDriver> _missing = [];
 
     internal DriversPage(Func<Task<IReadOnlyList<DriverComponent>>> initialList)
     {
@@ -71,6 +72,7 @@ internal sealed class DriversPage : IDisposable
             SetStatus(() => T("The installed drivers couldn't be read"), warning: true);
             return;
         }
+        _missing = await Task.Run(CatalogDrivers.Missing);
         Notify();
         await CheckAsync();
     }
@@ -184,6 +186,10 @@ internal sealed class DriversPage : IDisposable
         if (pending.Count > 0)
             sections.Add((T("Updates available"), pending.Select(Row).ToList()));
 
+        // Left out by Windows Update: a feature doesn't work without them.
+        if (_missing.Count > 0)
+            sections.Add((T("Missing from this Windows"), _missing.Select(MissingRow).ToList()));
+
         // HONOR's server lists only the drivers HONOR still publishes for this model.
         // The rest usually come through Windows Update or the device maker; the app
         // can't tell, so it only says they're not in HONOR's list. BIOS always
@@ -285,6 +291,28 @@ internal sealed class DriversPage : IDisposable
             Kind = canDownload ? RowKind.Action : RowKind.Info,
             OnClick = canDownload ? () => _ = DownloadAsync(update!) : null
         };
+    }
+
+    private RowSpec MissingRow(CatalogDriver driver) => new()
+    {
+        Text = T(driver.Name),
+        Secondary = T(driver.Purpose) + " · " + T("from Microsoft's driver catalog, {0:0.0} MB", driver.Size / 1_048_576.0),
+        Badge = T("Install"),
+        BadgeTone = BadgeTone.Attention,
+        Value = driver.Version,
+        Kind = _busy ? RowKind.Info : RowKind.Action,
+        OnClick = _busy ? null : () => _ = InstallMissingAsync(driver)
+    };
+
+    private async Task InstallMissingAsync(CatalogDriver driver)
+    {
+        await RunBackupAsync(N("Installing a driver from Microsoft…"), stop => CatalogDrivers.InstallAsync(driver, null, stop),
+            done => done.NeedsRestart
+                ? T("{0} is installed.\nRestart Windows to finish.", T(driver.Name))
+                : T("{0} is installed. Start playback again to hear it.", T(driver.Name)),
+            rereadDrivers: false);
+        _missing = await Task.Run(CatalogDrivers.Missing);
+        Notify();
     }
 
     /// <summary>"Intel(R) Wi-Fi 6E AX211" → "Intel Wi-Fi 6E AX211".</summary>

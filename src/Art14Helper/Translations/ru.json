@@ -420,5 +420,18 @@
   "Needs HONOR's camera driver": "Нужен драйвер камеры HONOR",
   "In {0}": "В папке {0}",
   "Sound effects driver missing": "Нет драйвера звуковых эффектов",
-  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows установила звук HONOR без драйвера эффектов, поэтому объёмный и стерео звучат одинаково. Как его добавить, написано в руководстве."
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows установила звук HONOR без драйвера эффектов, поэтому объёмный и стерео звучат одинаково. Как его добавить, написано в руководстве.",
+  "Awinic sound effects": "Звуковые эффекты Awinic",
+  "HONOR sound effects": "Звуковые эффекты HONOR",
+  "Installing a driver from Microsoft…": "Установка драйвера от Microsoft…",
+  "Missing from this Windows": "Не хватает в этой Windows",
+  "Needed for spatial sound": "Нужен для объёмного звука",
+  "The download is damaged: its SHA-256 differs from the checked one.": "Загрузка повреждена: её SHA-256 отличается от проверенного.",
+  "This driver isn't on Microsoft's download server.": "Этого драйвера нет на сервере загрузок Microsoft.",
+  "Windows couldn't unpack the driver: {0}": "Windows не смогла распаковать драйвер: {0}",
+  "Windows doesn't trust this driver's signature, so it wasn't installed.": "Windows не доверяет подписи этого драйвера, поэтому он не установлен.",
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. Install it on the Drivers page.": "Windows установила звук HONOR без драйвера эффектов, поэтому объёмный и стерео звучат одинаково. Установите его на странице «Драйверы».",
+  "from Microsoft's driver catalog, {0:0.0} MB": "из каталога драйверов Microsoft, {0:0.0} МБ",
+  "{0} is installed.\nRestart Windows to finish.": "{0}: установлено.\nПерезагрузите Windows, чтобы завершить.",
+  "{0} is installed. Start playback again to hear it.": "{0}: установлено. Запустите воспроизведение заново, чтобы услышать."
 }
