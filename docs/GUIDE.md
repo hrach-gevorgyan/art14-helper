@@ -88,6 +88,9 @@ applied. Copy diagnostics shows what the app found, which helps add a model.
   or after wake, the app asks GitHub for its latest release. The request carries only the
   app's name and version. When a newer one is out you get one popup and an entry at the top
   of the tray menu that opens the release page; you download and run the new exe yourself.
+- **Install** under "Missing from this Windows" on the Drivers page downloads that one
+  driver from Microsoft's download server (catalog.s.download.windowsupdate.com). Nothing
+  is sent with it.
 - Nothing else goes over the network.
 - Downloads are checked by HTTPS, SHA-256 and the digital signature of every program file.
 - Settings stay in `HKCU\Software\Art14Helper`, the log in `C:\Program Files\Art14Helper\Logs`.
@@ -118,7 +121,12 @@ HDR is turned off.
 
 **Spatial and stereo sound the same, or Sound says "Sound effects driver missing".** After a
 clean Windows install, Windows Update may install HONOR's audio driver without its effects
-engines, so nothing applies the mode. Both are on Microsoft's own
+engines, so nothing applies the mode. On the Art 14 the Drivers page lists them under
+**Missing from this Windows**: click **Install** on each (one UAC prompt without admin
+rights). The app downloads the exact package checked for this laptop from Microsoft's
+download server, checks its SHA-256 and Microsoft's signature, and installs it.
+
+To do it by hand (or on another model): both are on Microsoft's own
 [Update Catalog](https://www.catalog.update.microsoft.com), signed by Microsoft: search for
 `SWC\AWDZAPO` (Awinic AudioProcessingObject) and `SWC\VEN_152D` (Honor AudioProcessingObject),
 download the version that matches your laptop (the Art 14 (2024) uses Awinic 9.0.620.72 and

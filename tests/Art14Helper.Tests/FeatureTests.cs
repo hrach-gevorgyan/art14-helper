@@ -233,3 +233,42 @@ public class SoundEngineTests
     public void AComponentWithoutDriverIsNoEngine()
         => Assert.False(SpatialAudioController.EngineInstalled([(Awinic, null)]));
 }
+
+public class CatalogDriverTests
+{
+    private static IReadOnlyCollection<string> Ids(params string[] ids) => ids;
+
+    [Fact]
+    public void APlaceholderComponentNeedsItsDriver()
+    {
+        var missing = CatalogDrivers.Missing(
+        [
+            (Ids(@"SWC\AWDZAPO", @"SWC\Generic"), "Microsoft"),
+            (Ids(@"SWC\VEN_152D", @"SWC\Generic"), "Honor"),
+            (Ids(@"SWC\VEN_152D", @"SWC\Generic"), "Microsoft")
+        ]);
+        Assert.Equal([@"SWC\AWDZAPO"], missing.Select(driver => driver.HardwareId));
+    }
+
+    [Fact]
+    public void NothingIsMissingWithoutTheComponent()
+        => Assert.Empty(CatalogDrivers.Missing([(Ids(@"SWC\VEN_10EC&AID_0001"), "Microsoft")]));
+
+    [Fact]
+    public void ADriverlessComponentNeedsItsDriver()
+        => Assert.Single(CatalogDrivers.Missing([(Ids(@"SWC\VEN_152D"), null)]));
+
+    [Fact]
+    public void PinnedPackagesComeFromMicrosoftWithAChecksum()
+    {
+        foreach (var driver in CatalogDrivers.Known)
+        {
+            var url = new Uri(driver.Url);
+            Assert.Equal(Uri.UriSchemeHttps, url.Scheme);
+            Assert.Equal(CatalogDrivers.DownloadHost, url.Host);
+            Assert.Matches("^[0-9a-f]{64}$", driver.Sha256);
+            Assert.EndsWith(".inf", driver.Inf);
+            Assert.True(driver.Size > 0);
+        }
+    }
+}

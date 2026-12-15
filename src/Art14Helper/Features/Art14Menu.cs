@@ -29,7 +29,9 @@ internal static class Art14Menu
         if (!SpatialAudioController.EngineInstalled())
         {
             menu.AddItem(T("Sound effects driver missing"), null, enabled: false,
-                tooltip: T("Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it."));
+                tooltip: BiosSupport.IsArt14
+                    ? T("Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. Install it on the Drivers page.")
+                    : T("Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it."));
             return;
         }
         var spatial = SpatialAudioController.IsSpatial();

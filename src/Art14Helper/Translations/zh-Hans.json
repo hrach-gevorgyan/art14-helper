@@ -420,5 +420,18 @@
   "Needs HONOR's camera driver": "需要荣耀摄像头驱动",
   "In {0}": "位于 {0}",
   "Sound effects driver missing": "缺少音效驱动",
-  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows 安装的荣耀音频缺少音效驱动，因此空间音效和立体声听起来一样。添加方法见用户指南。"
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. The user guide says how to add it.": "Windows 安装的荣耀音频缺少音效驱动，因此空间音效和立体声听起来一样。添加方法见用户指南。",
+  "Awinic sound effects": "Awinic 音效",
+  "HONOR sound effects": "荣耀音效",
+  "Installing a driver from Microsoft…": "正在安装来自 Microsoft 的驱动…",
+  "Missing from this Windows": "此 Windows 缺少",
+  "Needed for spatial sound": "空间音效需要",
+  "The download is damaged: its SHA-256 differs from the checked one.": "下载已损坏：其 SHA-256 与已校验的不一致。",
+  "This driver isn't on Microsoft's download server.": "此驱动不在 Microsoft 的下载服务器上。",
+  "Windows couldn't unpack the driver: {0}": "Windows 无法解压驱动：{0}",
+  "Windows doesn't trust this driver's signature, so it wasn't installed.": "Windows 不信任此驱动的签名，因此未安装。",
+  "Windows installed HONOR's audio without its effects driver, so spatial and stereo sound the same. Install it on the Drivers page.": "Windows 安装的荣耀音频缺少音效驱动，因此空间音效和立体声听起来一样。请在“驱动”页面安装。",
+  "from Microsoft's driver catalog, {0:0.0} MB": "来自 Microsoft 驱动目录，{0:0.0} MB",
+  "{0} is installed.\nRestart Windows to finish.": "{0} 已安装。\n请重启 Windows 以完成。",
+  "{0} is installed. Start playback again to hear it.": "{0} 已安装。重新开始播放即可听到效果。"
 }
