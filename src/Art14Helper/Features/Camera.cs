@@ -14,6 +14,29 @@ internal static class CameraSwitch
     private const string ValueName = "CameraStatus";
     private static readonly Lock ToggleLock = new();
 
+    // HONOR's camera driver filter (honorcamera.dll, "Honor Device MFT"): it's what reads CameraStatus.
+    private const string FilterKey = @"SOFTWARE\Classes\CLSID\{0E313280-3169-4F41-A329-9E854169634F}";
+
+    /// <summary>
+    /// Does anything read the switch: HONOR's camera filter is installed, or the value is already
+    /// there. Elsewhere (another camera driver) writing it would change nothing while the app
+    /// said "camera off".
+    /// </summary>
+    internal static bool IsSupported()
+    {
+        try
+        {
+            using var filter = Win32.Registry.LocalMachine.OpenSubKey(FilterKey);
+            using var settings = Win32.Registry.LocalMachine.OpenSubKey(KeyPath);
+            return filter is not null || settings?.GetValue(ValueName) is not null;
+        }
+        catch (Exception exception) when (exception is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+        {
+            Log.Error("Camera switch support unreadable", exception);
+            return false;
+        }
+    }
+
     /// <summary>True when apps get black frames. A missing value (other camera driver) counts as on.</summary>
     internal static bool IsOff()
     {

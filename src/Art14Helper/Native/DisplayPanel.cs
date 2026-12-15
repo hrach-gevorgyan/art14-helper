@@ -70,14 +70,19 @@ internal static unsafe partial class DisplayPanel
     internal static int CurrentRate()
         => FindBuiltIn()?.GdiName is { } name && ReadMode(name, CurrentMode, out var mode) ? (int)mode.DisplayFrequency : -1;
 
-    /// <summary>The highest refresh rate any mode of the panel offers, or -1.</summary>
+    /// <summary>
+    /// The highest refresh rate the panel offers in its current resolution, or -1. Only that
+    /// resolution counts: <see cref="SetRate"/> keeps it, so a rate only another one has would be refused.
+    /// </summary>
     internal static int HighestRate()
     {
         if (FindBuiltIn()?.GdiName is not { } name)
             return -1;
+        var hasCurrent = ReadMode(name, CurrentMode, out var current);
         var highest = -1;
         for (var index = 0; ReadMode(name, index, out var mode); index++)
-            highest = Math.Max(highest, (int)mode.DisplayFrequency);
+            if (!hasCurrent || (mode.PelsWidth == current.PelsWidth && mode.PelsHeight == current.PelsHeight))
+                highest = Math.Max(highest, (int)mode.DisplayFrequency);
         if (highest > 0)
             _highestSeen = highest;
         return highest > 0 ? highest : (_highestSeen > 0 ? _highestSeen : -1);

@@ -24,7 +24,12 @@ internal sealed partial class TrayApp
                 // F8: a registry write, and on the first press the privileged task starting.
                 _ = Task.Run(() =>
                 {
-                    if (CameraSwitch.Toggle() is { } off)
+                    if (!CameraSwitch.IsSupported())
+                    {
+                        Log.Info("F8: no HONOR camera driver, the camera switch does nothing here");
+                        Popup.Show(PopupIcon.Warning, T("Camera switch not available"), T("Needs HONOR's camera driver"));
+                    }
+                    else if (CameraSwitch.Toggle() is { } off)
                         Popup.Show(off ? PopupIcon.CameraOff : PopupIcon.Camera, off ? T("Camera off") : T("Camera on"), off ? T("Apps see black") : null);
                 });
                 break;

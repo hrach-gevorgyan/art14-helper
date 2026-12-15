@@ -144,13 +144,21 @@ internal sealed partial class TrayApp
         var current = RefreshRate.Current;
         var auto = RefreshRate.IsAuto;
         menu.AddItem(T("Refresh rate"), null, enabled: false);
-        if (highest > 0)
-            menu.AddItem(T("{0} Hz", highest), () => RefreshRate.Choose(highest), @checked: !auto && current == highest,
-                tooltip: T("The panel's fastest rate, {0} Hz: the smoothest motion.", highest));
-        menu.AddItem(T("{0} Hz", 60), () => RefreshRate.Choose(60), @checked: !auto && current == 60,
-            tooltip: T("Uses less battery and runs cooler."));
-        menu.AddItem(T("Auto: max on charger, 60 Hz on battery"), () => RefreshRate.SetAuto(true), @checked: auto,
-            tooltip: T("Follows the power source, and comes back after sleep."));
+        if (highest is > 0 and <= 60)
+        {
+            // A 60 Hz panel (another model): nothing to choose, and Auto would change nothing.
+            menu.AddItem(T("{0} Hz", highest), null, enabled: false, @checked: true);
+        }
+        else
+        {
+            if (highest > 0)
+                menu.AddItem(T("{0} Hz", highest), () => RefreshRate.Choose(highest), @checked: !auto && current == highest,
+                    tooltip: T("The panel's fastest rate, {0} Hz: the smoothest motion.", highest));
+            menu.AddItem(T("{0} Hz", 60), () => RefreshRate.Choose(60), @checked: !auto && current == 60,
+                tooltip: T("Uses less battery and runs cooler."));
+            menu.AddItem(T("Auto: max on charger, 60 Hz on battery"), () => RefreshRate.SetAuto(true), @checked: auto,
+                tooltip: T("Follows the power source, and comes back after sleep."));
+        }
 
         if (ColorModeService.IsSupported != true)
             return;

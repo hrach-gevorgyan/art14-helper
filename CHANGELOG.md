@@ -10,9 +10,18 @@ All notable changes to Art14 Helper. The format follows
 - Copy diagnostics has a "Hardware details" section: graphics chip, built-in screen model,
   where the color data comes from, and the touch and vendor input devices by model ID. It
   shows what another HONOR model would need to get the touchpad, touchscreen and color
-  features. Model IDs only, never serial numbers.
+  features, and whether the light sensor and HONOR's camera driver are there. Model IDs
+  only, never serial numbers.
 
 ### Fixed
+- F8 no longer says "Camera off" on a laptop without HONOR's camera driver, where nothing
+  turns the picture black; it says the switch needs that driver.
+- On a 60 Hz screen the Display menu shows the one rate instead of "60 Hz" twice, and the
+  fastest rate is the fastest of the current resolution, so choosing it always works.
+- Error messages from Windows tools (driver backup, touchscreen, sign-in task) are readable
+  on Russian and other non-English Windows instead of garbled.
+- Knuckle screenshots go to Windows' Screenshots folder wherever it is (moved, or in
+  OneDrive), the same place as Win+PrtScn, and the popup names that folder.
 - The touchscreen switch is found on Windows in any language and with any touchscreen maker.
   The app looked for the English device name (or the Art 14's own touchscreen); it now
   recognises the standard touchscreen hardware ID, which is the same everywhere and stays

@@ -162,3 +162,27 @@ public class TouchscreenTests
     public void RecognisesTouchScreensInAnyLanguage(string name, string instanceId, bool touchIds, bool expected)
         => Assert.Equal(expected, TouchscreenControl.IsTouchScreen(name, instanceId, () => touchIds ? Touch : Pen));
 }
+
+public class OtherModelTests
+{
+    [Fact]
+    public void ConsoleToolOutputIsReadInTheConsoleCodePage()
+    {
+        Assert.Equal("", SystemTool.ConsoleText([]));
+        Assert.Equal("Done.\r\n", SystemTool.ConsoleText("Done.\r\n"u8));
+        // Whatever the console code page, every byte becomes one character (no UTF-8 replacement marks).
+        var text = SystemTool.ConsoleText([0x8E, 0xE8, 0xA8, 0xA1, 0xAA, 0xA0]);   // "Ошибка" in code page 866
+        Assert.Equal(6, text.Length);
+        Assert.DoesNotContain('\uFFFD', text);
+    }
+
+    [Fact]
+    public void ScreenshotPopupNamesTheRealFolder()
+    {
+        var pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Assert.Equal(@"In Pictures\Screenshots", KnuckleScreenshot.WhereShown(Path.Combine(pictures, "Screenshots")));
+        Assert.Equal(@"In OneDrive\Pictures\Screenshots", KnuckleScreenshot.WhereShown(Path.Combine(profile, "OneDrive", "Pictures", "Screenshots")));
+        Assert.Equal(@"In D:\Shots", KnuckleScreenshot.WhereShown(@"D:\Shots"));
+    }
+}
