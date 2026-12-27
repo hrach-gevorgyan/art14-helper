@@ -72,7 +72,13 @@ internal sealed partial class TrayApp
         Interlocked.Exchange(ref _sensorsReadAt, Environment.TickCount64);
         try
         {
-            if (await Task.Run(Sensors.Read) is null)
+            if (await Task.Run(() =>
+                {
+                    // A tap on Fn switches the top row without telling anyone: read it here, where
+                    // the menu or window is about to show it (the pointer is on the icon, or a window opened).
+                    FnLockController.Sync();
+                    return Sensors.Read();
+                }) is null)
                 return;
             // A read can update stored settings, which the icon shows too.
             UiThread.Post(() =>

@@ -288,3 +288,14 @@ public class CatalogDriverTests
         }
     }
 }
+
+public class FnLockReadTests
+{
+    [Theory]
+    [InlineData(new byte[] { 0, 1 }, "Standard")]
+    [InlineData(new byte[] { 0, 2 }, "Media")]
+    [InlineData(new byte[] { 0, 0 }, null)]
+    [InlineData(new byte[] { 0 }, null)]
+    public void ReadsTheTopRowModeFromByteOne(byte[] reply, string? expected)
+        => Assert.Equal(expected is null ? null : Enum.Parse<FnKeyMode>(expected), FnLockController.FromReply(reply));
+}

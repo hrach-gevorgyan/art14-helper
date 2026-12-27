@@ -131,10 +131,6 @@ switches between 120 and 60 Hz. This panel can only do that with a full display 
 change, which blanks the screen for a moment (its graphics driver has no seamless low
 refresh rate). The popup tells you when it happened. Pick a fixed rate to avoid it.
 
-**Tapping Fn changes the keys, but the app shows the old setting.** The firmware switches
-the Fn lock on a tap without telling Windows, so no app can follow it. Choosing in the app
-is always exact.
-
 **I see two popups for one key.** HONOR's own popup service is still running. Disable it:
 `Set-Service OSDServer -StartupType Disabled`.
 
