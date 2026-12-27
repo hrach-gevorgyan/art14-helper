@@ -6,11 +6,16 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+### Removed
+- Reading the Fn lock from the BIOS, added in 1.3.4. A proper test showed the BIOS only repeats
+  what the app last set and misses the Fn key, so the setting still shows the last choice made
+  in the app. Choosing in the app is always exact.
+
 ## [1.3.4] - 2026-12-27
 
 ### Fixed
-- The Fn lock setting shows what the top row really does, also after you switched it with
-  the Fn key: the app asks the BIOS before showing it, and the next start keeps that choice.
+- The app reads the Fn lock from the BIOS before showing it. (Correction: this turned out not
+  to follow the Fn key, contrary to what this entry first said; the next version removes it.)
 - Magnetic camera popups match what really happens. Attaching the camera on top of the screen
   now shows "Camera connected" with which way it faces (or the F8 privacy reminder), and
   putting it into its storage slot shows "Camera stored". Before, the slot events were read
