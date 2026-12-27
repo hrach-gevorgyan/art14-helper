@@ -6,6 +6,8 @@ All notable changes to Art14 Helper. The format follows
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-27
+
 ### Removed
 - Reading the Fn lock from the BIOS, added in 1.3.4. A proper test showed the BIOS only repeats
   what the app last set and misses the Fn key, so the setting still shows the last choice made
@@ -210,6 +212,7 @@ The first release.
 - Installer, updater and uninstaller; starts at sign-in without prompts.
 - One native exe of about 10 MB, about 11 MB of memory, no work while idle.
 
+[1.3.5]: ../../releases/tag/v1.3.5
 [1.3.4]: ../../releases/tag/v1.3.4
 [1.3.3]: ../../releases/tag/v1.3.3
 [1.3.2]: ../../releases/tag/v1.3.2
